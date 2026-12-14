@@ -24,7 +24,7 @@ scene.add(new THREE.HemisphereLight(0xe4f0fa,0x766047,2.0));
 const sun=new THREE.DirectionalLight(0xffdfad,3.1);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const solidCircles=[],solidHills=[];const playerRadius=.48;
-function groundHeight(x,z){return Math.sin(x*.17)*.18+Math.cos(z*.13)*.22+Math.sin((x-z)*.07)*.28;}
+function groundHeight(x,z){return Math.sin(x*.17)*.18+Math.cos(z*.13)*.22+Math.sin((x+z)*.07)*.28;}
 function blocked(x,z){for(const o of solidCircles){if(Math.hypot(x-o.x,z-o.z)<o.r+playerRadius)return true}for(const o of solidHills){const q=((x-o.x)/(o.rx+playerRadius))**2+((z-o.z)/(o.rz+playerRadius))**2;if(q<1)return true}return false;}
 const sand=mat(0xb39469),sandLight=mat(0xc7a77a),stone=mat(0x887e6c),darkStone=mat(0x5f5a52),leaf=mat(0x566c4d),leaf2=mat(0x71805a),wood=mat(0x624a35),cloth=mat(0x526c69),skin=mat(0xa96f4d),leather=mat(0x443b32),gold=mat(0xd8b56f,.55);
 // Procedural high-frequency surface maps add a more grounded, natural material finish.
