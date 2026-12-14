@@ -11,7 +11,7 @@
 <div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">CLUES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
 <div class="controls" id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="actions"><button data-k="jump">⬆</button><button data-k="action">◎</button></div></div>
 <div id="discovery" style="display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 30px));padding:24px;background:#18283a;border:1px solid #d8b56f;border-radius:16px;box-shadow:0 22px 70px #000c;color:#f5ead4">
-<div style="font:10px Arial;letter-spacing:.2em;color:#d8b56f">BIBLE DISCOVERY · FIELD NOTES</div><h2 id="discoveryTitle" style="color:#f1d59d;font-weight:500"></h2><p id="discoveryText" style="font:14px/1.65 Arial"></p><p id="discoveryVerse" style="font:italic 12px Georgia;color:#d9bc83"></p><button id="closeDiscovery" style="padding:10px 20px;border:0;border-radius:24px;background:#d8b56f;color:#17202b;font-weight:bold">CONTINUE EXPLORING</button></div>
+<div style="font:10px Arial;letter-spacing:.2em;color:#d8b56f">BIBLE DISCOVERY · FIELD NOTES</div><h2 id="discoveryTitle" style="color:#f1d59d;font-weight:500"></h2><p id="discoveryText" style="font:14px/1.65 Arial"></p><p id="discoveryVerse" style="font:italic 12px Georgia;color:#d9bc83"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="closeDiscovery" style="padding:10px 20px;border:0;border-radius:24px;background:#d8b56f;color:#17202b;font-weight:bold">CONTINUE EXPLORING</button><button id="nextMission" style="display:none;padding:10px 20px;border:1px solid #e8c77e;border-radius:24px;background:#324b45;color:#fff;font-weight:bold">BEGIN NOAH'S ARK</button></div></div>
 <div class="overlay" id="overlay"><div class="card"><div class="eyebrow">PRAISE JESUS DIVINE WORD MISSION</div><h1>The Valley of Elah</h1><p>Step into David’s story in a third-person 3D world. Explore the valley, gather five smooth stones and prepare for the giant’s challenge.</p><p>Move with WASD or arrow keys. Jump with Space. Drag the screen to rotate the camera. On phones, use the on-screen controls.</p><button id="begin">ENTER THE VALLEY</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -89,6 +89,12 @@ function createArtifact(d){
  if(d.kind==="lamp"){box(g,0,.8,0,.12,1.5,.12,gold);for(let x of [-.65,-.32,.32,.65]){let b=box(g,x*.7,1.05,0,.07,.8,.07,gold);b.rotation.z=-x*.8; sphere(g,x,1.48,0,.15,.1,.15,gold)}}
  if(d.kind==="table"){box(g,0,.8,0,1.5,.16,.8,wood);for(let x of [-.6,.6])for(let z of [-.27,.27])box(g,x,.38,z,.09,.8,.09,gold);for(let i=0;i<3;i++)sphere(g,-.4+i*.4,.98,0,.18,.1,.18,sandLight)}
  if(d.kind==="ark"){box(g,0,.65,0,1.5,.85,.85,wood);box(g,0,1.1,0,1.65,.15,.95,gold);for(let x of [-.6,.6])box(g,x,.63,.55,.08,.08,1.8,gold)}
+ if(d.kind==="timber"){box(g,0,.45,0,2.0,.22,.3,wood);for(let i=0;i<5;i++)box(g,-.8+i*.4,.59,0,.035,.05,.34,gold)}
+ if(d.kind==="pitch"){let jar=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,.75,12),mat(0x49372c));jar.position.y=.48;g.add(jar);let lid=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.12,12),gold);lid.position.y=.92;g.add(lid)}
+ if(d.kind==="door"){box(g,0,1,0,1.05,2,.18,wood);for(let i=0;i<4;i++)box(g,-.36+i*.24,1,.11,.025,1.8,gold);sphere(g,.36,1,.18,.07,.07,.07,gold)}
+ if(d.kind==="animals"){for(const x of [-.42,.42]){let body=sphere(g,x,.65,0,.42,.3,.22,x<0?mat(0x8d7962):mat(0xd0b98f));sphere(g,x,.94,.12,.17,.22,.16,x<0?mat(0x8d7962):mat(0xd0b98f));for(const z of [-.12,.12])box(g,x,.28,z,.08,.48,.08,wood)}}
+ if(d.kind==="window"){box(g,0,1.1,0,1.2,.16,.18,wood);box(g,0,.1,0,1.2,.16,.18,wood);box(g,-.52,.6,0,.16,1.1,.18,wood);box(g,.52,.6,0,.16,1.1,.18,wood);box(g,0,.6,0,.08,1.05,.12,gold)}
+
  return {g,d,found:false,ring};
 }
 discoveries.forEach(d=>artifacts.push(createArtifact(d)));
@@ -100,7 +106,38 @@ function examineArtifact(){
  document.getElementById("discoveryText").textContent=a.d.text;
  document.getElementById("discoveryVerse").textContent="Bible reference: "+a.d.verse;
  document.getElementById("discovery").style.display="block";paused=true;updateHud();
- a.ring.material.color.set(0x78b98b);
+ a.ring.material.color.set(0x78b98b);document.getElementById("nextMission").style.display=(!missionNoah&&collected===5)?"inline-block":"none";
+}
+
+function beginNoahMission(){
+ missionNoah=true;collected=0;nearbyArtifact=null;
+ for(const a of artifacts){a.found=true;scene.remove(a.g)}
+ // A large timber ark under construction on a mountain-side worksite.
+ const worksite=new THREE.Group();worksite.position.set(0,0,-28);scene.add(worksite);
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(15,3.5,6),mat(0x65442d));hull.position.y=2;hull.castShadow=true;worksite.add(hull);
+ for(let i=0;i<13;i++){const plank=box(worksite,-7+i*1.16,3.9,0,1.08,.22,6.25,wood);plank.rotation.z=(i%2?-.018:.018)}
+ for(let x of [-6.8,6.8]){box(worksite,x,4.5,0,.35,2.4,6.2,wood);for(let z of [-2.6,2.6])box(worksite,x,4.5,z,.35,2.4,.35,gold)}
+ box(worksite,0,5.2,0,3,.25,5.8,wood);
+ // Timber supports, rope coils and worksite crates.
+ for(let i=0;i<8;i++){const beam=box(worksite,-6+i*1.7,.65,4,.22,1.3,.22,wood);beam.rotation.z=-.16}
+ for(let i=0;i<5;i++){const crate=box(worksite,-9+i*4.5,.55,7,1,.9,1,wood);crate.rotation.y=i*.2}
+ const ridge=new THREE.Mesh(new THREE.ConeGeometry(25,13,7),mat(0x777766));ridge.position.set(0,4,-42);ridge.scale.set(1,.8,1);scene.add(ridge);
+ david.position.set(0,0,18);
+ const arkClues=[
+ {title:"Cypress Timber",text:"The Genesis account says Noah was instructed to build the ark from gopher wood (the exact tree or timber is uncertain). Find the timber pieces and place them in the marked building area.",verse:"Genesis 6:14",kind:"timber",x:-9,z:9},
+ {title:"The Ark’s Waterproofing",text:"Noah was told to cover the ark inside and outside with pitch. Discover the sealed jar and learn why waterproofing mattered for the vessel.",verse:"Genesis 6:14",kind:"pitch",x:9,z:7},
+ {title:"The Great Door",text:"The ark had one door, and after Noah and his family entered, the Lord shut them in. Find the door fitting to complete this part of the model.",verse:"Genesis 6:16; 7:16",kind:"door",x:-11,z:-7},
+ {title:"Animals Enter in Pairs",text:"Genesis describes animals coming to Noah, with distinctions between clean and unclean animals and additional instructions for clean animals and birds. Match the animal-pair clue.",verse:"Genesis 6:19–20; 7:2–3",kind:"animals",x:10,z:-13},
+ {title:"The Window and the Flood",text:"The ark was given an opening near the top. Later, Noah sent out a raven and then a dove to learn whether the waters had receded.",verse:"Genesis 6:16; 8:6–12",kind:"window",x:0,z:-24}
+ ];
+ for(const d of arkClues)artifacts.push(createArtifact(d));
+ document.getElementById("discovery").style.display="none";document.getElementById("nextMission").style.display="none";
+ document.getElementById("tip").textContent="NOAH'S ARK · Explore the building site and recover five missing pieces";
+ document.getElementById("begin").textContent="ENTER THE ARK WORKSITE";
+ document.querySelector(".card .eyebrow").textContent="MISSION 02 · GENESIS 6–8";
+ document.querySelector(".card h1").textContent="Noah’s Ark: The Missing Pieces";
+ document.querySelector(".card p").textContent="Explore the ancient worksite, recover five clues and complete the Ark. Each discovery reveals a detail from Genesis.";
+ document.getElementById("overlay").style.display="grid";paused=false;updateHud();
 }
 function checkNearby(){
  nearbyArtifact=null;let best=3.5;
@@ -114,7 +151,7 @@ const soldiers=[soldier(-9,-10),soldier(10,-19),soldier(-13,-32)];
 const giant=new THREE.Group();giant.position.set(0,0,-55);scene.add(giant);sphere(giant,0,2.9,0,.55,.6,.5,skin);let gb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.5,12),mat(0x725144));gb.position.y=1.45;gb.castShadow=true;giant.add(gb);box(giant,0,2.35,.05,1.5,.3,.9,mat(0x92724e));for(let x of [-.42,.42]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.9,4,8),leather);l.position.set(x,.15,0);giant.add(l)}
 // camera and input
 const keys={};let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,hearts=3,collected=0,started=false,paused=false,velocityY=0,onGround=true,walk=0,score=0;
-function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=collected<5?'MISSION 01 · Discover Biblical artifacts':'MISSION 01 · Expedition complete'}
+let missionNoah=false;function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=missionNoah?(collected<5?'MISSION 02 · Rebuild Noah’s Ark':'MISSION 02 · Ark clues complete'):(collected<5?'MISSION 01 · Discover Biblical artifacts':'MISSION 01 · Expedition complete')}
 addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('keydown',e=>{if(e.code==='KeyE')examineArtifact()});
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
@@ -127,5 +164,5 @@ for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(davi
 }
 let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
 const clock=new THREE.Clock();function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-document.getElementById('begin').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent='Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
+document.getElementById('begin').onclick=()=>{started=true;paused=false;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent=missionNoah?'Explore the Ark worksite · Find five missing pieces':'Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.getElementById("nextMission").onclick=beginNoahMission;document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
 </script></body></html>
