@@ -1,120 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>David: Warrior of Faith | PJDW Ministry</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a27"><title>David: Warrior of Faith — 3D Adventure</title>
 <style>
-:root{--gold:#e8c47b;--ink:#101827;--cream:#f8f1df}
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#101827;color:var(--cream);font-family:Georgia,serif}
-body{display:grid;place-items:center;padding:14px;background:radial-gradient(ellipse at 50% 0,#354b61,#101827 70%)}
-.game{width:min(1100px,100%);border:1px solid #b99b62;border-radius:18px;overflow:hidden;background:#111b29;box-shadow:0 25px 80px #0009}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:linear-gradient(100deg,#172638,#26384a);border-bottom:1px solid #806d4b}
-.brand{font-size:clamp(17px,3vw,25px);letter-spacing:.04em;color:var(--gold)}.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:.2em;color:#d9d2c3;margin-top:3px}
-.stats{display:flex;gap:14px;flex-wrap:wrap;font:12px Arial,sans-serif;color:#f5e8c9}.stats b{color:var(--gold)}
-.stage{position:relative;background:#27394a}canvas{display:block;width:100%;height:auto;aspect-ratio:16/7;touch-action:none}
-.hud{position:absolute;left:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
-.pill{padding:7px 10px;border:1px solid #e8c47b77;border-radius:30px;background:#101827b8;font:11px Arial,sans-serif;color:#fff}
-.message{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:min(80%,520px);text-align:center;padding:14px 18px;background:#101827df;border:1px solid #e8c47b;border-radius:12px;box-shadow:0 8px 30px #0008}
-.message h2{margin:0 0 7px;color:var(--gold);font-size:clamp(20px,4vw,30px)}.message p{margin:0;font:14px/1.5 Arial,sans-serif;color:#f7f0e2}
-.message button,.actions button{border:1px solid #f0d28f;background:linear-gradient(#f1d79c,#c49a53);color:#17202b;border-radius:30px;padding:10px 19px;font-weight:bold;cursor:pointer;margin-top:12px}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#131f2e;border-top:1px solid #806d4b;font:12px Arial,sans-serif;color:#cfc6b3}
-.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{margin:0;padding:8px 12px;font-size:12px}
-.controls{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0d1723;gap:12px}
-.pad{display:flex;gap:8px}.control{width:54px;height:48px;border:1px solid #a98b55;border-radius:12px;background:#233448;color:#fff;font-size:21px;touch-action:none;user-select:none}
-.control:active{background:#987644}.hint{font:11px/1.4 Arial,sans-serif;color:#b9b3a8;text-align:center}
-@media(max-width:600px){body{padding:5px}.game{border-radius:10px}.top{padding:10px}.stats{gap:7px;font-size:10px}.bottom{align-items:flex-start;flex-direction:column}.controls{padding:8px}.control{width:48px;height:46px}.hint{max-width:130px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;color:#f4ead5;font-family:Georgia,serif}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:0;left:0;right:0;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#07111bd9,transparent)}.logo{font-size:clamp(15px,2.5vw,23px);letter-spacing:.06em;color:#efd29a;text-shadow:0 2px 12px #000}.logo small{display:block;font:9px Arial;letter-spacing:.22em;color:#e5dfd0;margin-top:4px}.stats{display:flex;gap:9px;font:12px Arial}.chip{background:#0b1724bb;border:1px solid #d9b87577;border-radius:30px;padding:8px 12px}.chip b{color:#f3d28c}.objective{position:absolute;left:22px;top:95px;background:#0a1725b9;border:1px solid #d9b87566;border-radius:9px;padding:10px 13px;font:12px Arial;color:#f5e7ca}.bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:11px Arial;color:#fff;background:#07111b99;padding:9px 14px;border-radius:30px;white-space:nowrap}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#0814218c,#081421d9);z-index:4}.card{width:min(510px,100%);padding:28px;background:linear-gradient(145deg,#243447f5,#101a27f5);border:1px solid #c6a568;border-radius:17px;text-align:center;box-shadow:0 20px 70px #0009}.eyebrow{font:10px Arial;letter-spacing:.24em;color:#d7b779}.card h1{font-size:clamp(28px,6vw,46px);font-weight:500;color:#f1d59d;margin:12px 0}.card p{font:14px/1.6 Arial;color:#d3d5d5}.card button{background:linear-gradient(#f3dba7,#bd9657);color:#17202b;border:0;border-radius:30px;padding:13px 25px;font-weight:bold;margin-top:10px;cursor:pointer}
+.controls{position:fixed;bottom:24px;left:20px;right:20px;display:none;justify-content:space-between;pointer-events:none;z-index:3}.pad,.actions{display:flex;gap:9px;pointer-events:auto}.controls button{width:55px;height:53px;border-radius:14px;border:1px solid #e5c47d99;background:#122235c9;color:#fff;font-size:20px;touch-action:none}.controls button:active{background:#9a7845}.hide{display:none!important}
+@media(max-width:700px){.controls{display:flex}.bottom{bottom:150px}.objective{top:88px;left:12px}.top{padding:12px}.stats{gap:4px;font-size:10px}.chip{padding:7px 8px}}
 </style>
-</head>
-<body>
-<main class="game">
-<header class="top"><div class="brand">DAVID: WARRIOR OF FAITH<small>PRAISE JESUS DIVINE WORD MISSION · BIBLE ADVENTURE</small></div><div class="stats"><span>MISSION <b id="mission">01</b></span><span>STONES <b id="stones">0 / 5</b></span><span>HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></header>
-<section class="stage">
-<canvas id="world" width="1200" height="525" aria-label="David action adventure game"></canvas>
-<div class="hud"><span class="pill" id="objective">OBJECTIVE · Find five smooth stones</span><span class="pill" id="score">SCORE · 0</span></div>
-<div class="message" id="message"><h2>The Valley of Elah</h2><p>Travel through the valley, gather five smooth stones and face the giant with courage and skill.</p><button id="start">BEGIN MISSION</button></div>
-</section>
-<div class="controls">
-<div class="pad"><button class="control" data-key="left" aria-label="Move left">◀</button><button class="control" data-key="right" aria-label="Move right">▶</button></div>
-<div class="hint">Move · Jump · Use sling<br>Keyboard: A/D or ←/→ · Space · E</div>
-<div class="pad"><button class="control" data-key="jump" aria-label="Jump">⬆</button><button class="control" data-key="sling" aria-label="Sling">◎</button></div>
-</div>
-<footer class="bottom"><span>Inspired by 1 Samuel 17 · Stylized, non-graphic adventure</span><div class="actions"><button id="pause">PAUSE</button><button id="restart">RESTART</button><button id="sound">SOUND: ON</button></div></footer>
-</main>
-<script>
-(()=>{
-const c=document.getElementById('world'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
-const W=1200,H=525,ground=430,keys={left:false,right:false,jump:false,sling:false};
-let state='intro',camera=0,score=0,hearts=3,stones=0,frame=0,last=0,shots=0,sound=true,flash=0;
-const player={x:90,y:ground-62,vx:0,vy:0,w:36,h:62,onGround:true,inv:0,facing:1};
-const rocks=[{x:260,y:ground-13},{x:420,y:ground-13},{x:590,y:ground-13},{x:790,y:ground-13},{x:990,y:ground-13}];
-const guards=[{x:520,dir:1,alive:true},{x:870,dir:-1,alive:true},{x:1120,dir:1,alive:true},{x:1430,dir:-1,alive:true}];
-const platforms=[{x:350,y:335,w:150},{x:690,y:300,w:150},{x:1050,y:340,w:180},{x:1390,y:315,w:170}];
-let projectiles=[],particles=[],boss={x:1770,y:ground-150,hp:3,active:false,hit:0};
-const worldEnd=2100;
-function ui(){$('stones').textContent=stones+' / 5';$('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);$('score').textContent='SCORE · '+score;$('objective').textContent=stones<5?'OBJECTIVE · Find five smooth stones':'OBJECTIVE · Reach Goliath';}
-function panel(title,body,button,fn){$('message').style.display='block';$('message').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><button id="panelBtn">'+button+'</button>';$('panelBtn').onclick=fn;}
-function start(){state='play';$('message').style.display='none';last=0;requestAnimationFrame(loop)}
-function restart(){camera=0;score=0;hearts=3;stones=0;frame=0;shots=0;player.x=90;player.y=ground-62;player.vx=player.vy=0;player.inv=0;rocks.forEach((r,i)=>r.taken=false);guards.forEach(g=>g.alive=true);projectiles=[];particles=[];boss.hp=3;boss.active=false;ui();start()}
-function beep(freq=420,dur=.08){if(!sound)return;try{let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;g.gain.value=.04;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.stop(a.currentTime+dur)}catch(e){}}
-function burst(x,y,color='#f2d08b'){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.8)*-4,life:35,color})}
-function hurt(){if(player.inv>0)return;hearts--;player.inv=100;player.vx=-player.facing*4;player.vy=-6;beep(130,.18);ui();if(hearts<=0){state='over';panel('The journey continues','David was knocked down. Take courage and try the mission again.','TRY AGAIN',restart)}}
-function sling(){if(state!=='play'||stones<5&&player.x>1600)return;if(projectiles.length>3)return;projectiles.push({x:player.x+player.w/2+player.facing*25,y:player.y+22,vx:player.facing*10,vy:-2,life:100});shots++;beep(580,.06)}
-function update(){
- frame++;if(player.inv>0)player.inv--;if(flash>0)flash--;
- const accel=.75;if(keys.left){player.vx-=accel;player.facing=-1}if(keys.right){player.vx+=accel;player.facing=1}
- player.vx*=.82;player.vx=Math.max(-5.2,Math.min(5.2,player.vx));
- if(keys.jump&&player.onGround){player.vy=-13;player.onGround=false;beep(300,.05)}
- player.vy+=.62;player.y+=player.vy;player.x+=player.vx;
- if(player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;player.onGround=true}
- platforms.forEach(p=>{if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y){player.y=p.y-player.h;player.vy=0;player.onGround=true}});
- player.x=Math.max(0,Math.min(worldEnd-20,player.x));camera=Math.max(0,Math.min(worldEnd-W,player.x-350));
- rocks.forEach(r=>{if(!r.taken&&Math.abs(player.x-r.x)<32&&Math.abs(player.y+player.h-r.y)<70){r.taken=true;stones++;score+=100;burst(r.x,r.y);beep(760,.1);ui()}});
- guards.forEach(g=>{if(!g.alive)return;g.x+=g.dir*.8;if(g.x<470||g.x>g.homeMax){g.dir*=-1}if(Math.abs(player.x-g.x)<36&&player.y+player.h>ground-70)hurt()});
- projectiles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;guards.forEach(g=>{if(g.alive&&Math.abs(p.x-g.x)<24&&Math.abs(p.y-(ground-38))<42){g.alive=false;score+=150;burst(g.x,ground-40,'#d5b37b');beep(680,.08);ui()}});if(boss.active&&Math.abs(p.x-boss.x)<65&&Math.abs(p.y-(ground-95))<75&&boss.hit<=0){boss.hp--;boss.hit=40;score+=250;burst(boss.x,ground-100,'#f3d68e');beep(900,.12);if(boss.hp<=0){state='won';panel('Victory through courage!','David faced the giant with faith and courage. Mission 1 complete!','PLAY AGAIN',restart)}}});
- projectiles=projectiles.filter(p=>p.life>0&&p.x>camera-50&&p.x<camera+W+50);
- if(player.x>1580&&!boss.active){boss.active=true;if(stones<5){player.x=1570;panel('A moment to prepare','Collect all five smooth stones before entering the final challenge.','CONTINUE',()=>{$('message').style.display='none';state='play'})}}
- if(boss.active&&boss.hp>0){if(boss.hit>0)boss.hit--;if(Math.abs(player.x-boss.x)<85&&player.inv===0)hurt()}
- particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--});particles=particles.filter(p=>p.life>0);
+</head><body><div id="game"></div>
+<div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">STONES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
+<div class="controls" id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="actions"><button data-k="jump">⬆</button><button data-k="action">◎</button></div></div>
+<div class="overlay" id="overlay"><div class="card"><div class="eyebrow">PRAISE JESUS DIVINE WORD MISSION</div><h1>The Valley of Elah</h1><p>Step into David’s story in a third-person 3D world. Explore the valley, gather five smooth stones and prepare for the giant’s challenge.</p><p>Move with WASD or arrow keys. Jump with Space. Drag the screen to rotate the camera. On phones, use the on-screen controls.</p><button id="begin">ENTER THE VALLEY</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4bd);scene.fog=new THREE.Fog(0x9bb4bd,38,150);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f0fa,0x766047,2.0));
+const sun=new THREE.DirectionalLight(0xffdfad,3.1);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const sand=mat(0xb39469),sandLight=mat(0xc7a77a),stone=mat(0x887e6c),darkStone=mat(0x5f5a52),leaf=mat(0x566c4d),leaf2=mat(0x71805a),wood=mat(0x624a35),cloth=mat(0x526c69),skin=mat(0xa96f4d),leather=mat(0x443b32),gold=mat(0xd8b56f,.55);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240,1,1),sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function rock(x,z,s=1){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),Math.random()>.5?stone:darkStone);o.position.set(x,s*.55,z);o.rotation.set(Math.random(),Math.random(),Math.random());o.scale.set(1,.65,.9);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function tree(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3,8),wood);trunk.position.y=1.5;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45-i*.13,1),i%2?leaf:leaf2);crown.position.set((Math.random()-.5)*.8,2.8+i*.28,(Math.random()-.5)*.8);crown.scale.set(1,.8,1);crown.castShadow=true;g.add(crown)}}
+function hill(x,z,sx,sy,sz,color){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(color));o.position.set(x,sy*.35,z);o.scale.set(sx,sy,sz);o.receiveShadow=true;scene.add(o)}
+// Layered valley ridges
+hill(-35, -15,32,15,26,0x7f8c78);hill(34,-24,37,19,31,0x8d8c78);hill(-30,35,30,12,25,0xa18d6b);hill(38,32,34,14,28,0x9b896c);
+for(let i=0;i<85;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<13&&Math.abs(z)<18)continue;rock(x,z,.35+Math.random()*1.2)}
+for(let i=0;i<34;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<16&&Math.abs(z)<20)continue;tree(x,z)}
+// Ancient fortified settlement ahead
+const city=new THREE.Group();city.position.set(4,0,-43);scene.add(city);
+for(let i=0;i<8;i++){let x=(i%4)*7-12,z=Math.floor(i/4)*7;box(city,x,2.8,z,6,5.6,6,sandLight);box(city,x,5.8,z,6.8,.5,6.8,stone);box(city,x,1.35,z+3.04,1.35,2.7,.2,darkStone);box(city,x-2,6.5,z,1.1,2,1.1,stone)}
+// gate arch suggestion
+box(city,0,2.1,5,7,4.2,1,stone);box(city,0,1.5,5.6,2.8,3,1,darkStone);
+// path stones
+for(let i=0;i<20;i++){let z=25-i*3.2;let p=new THREE.Mesh(new THREE.CylinderGeometry(1.15,.95,.18,7),i%2?sandLight:stone);p.position.set(Math.sin(i*.6)*1.7,.08,z);p.rotation.y=i*.4;p.receiveShadow=true;scene.add(p)}
+// David playable character: detailed stylized realistic 3D humanoid rig
+const david=new THREE.Group();scene.add(david);
+const torso=new THREE.Group();david.add(torso);
+sphere(torso,0,1.48,0,.39,.53,.25,cloth);
+const tunic= new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.9,12),cloth);tunic.position.y=1.12;tunic.castShadow=true;torso.add(tunic);
+sphere(torso,0,2.13,0,.23,.27,.23,skin);
+const hair=sphere(torso,0,2.29,-.015,.25,.23,.24,mat(0x382b22));hair.position.z=-.02;
+const headband= new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,24),gold);headband.position.set(0,2.2,0);headband.rotation.x=Math.PI/2;torso.add(headband);
+const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.38,1.77,0);armR.position.set(.38,1.77,0);torso.add(armL,armR);
+for(const [g,side] of [[armL,-1],[armR,1]]){let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.42,4,8),skin);upper.position.y=-.27;upper.rotation.z=side*.18;upper.castShadow=true;g.add(upper);let hand=sphere(g,0,-.54,0,.12,.13,.12,skin)}
+const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.78,0);legR.position.set(.19,.78,0);torso.add(legL,legR);
+for(const g of [legL,legR]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),leather);leg.position.y=-.28;leg.castShadow=true;g.add(leg);let sandal=box(g,0,-.59,.09,.27,.12,.42,wood)}
+const sling=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),gold);sling.position.set(.52,1.4,.05);sling.rotation.y=.7;torso.add(sling);
+david.position.set(0,0,18);david.rotation.y=Math.PI;
+const stonePickups=[];for(let i=0;i<5;i++){let g=new THREE.Group();g.position.set((i-2)*3.1+(i%2)*.6,.8,7-i*5);let gem=new THREE.Mesh(new THREE.DodecahedronGeometry(.38,1),gold);gem.scale.set(1,.6,.85);gem.castShadow=true;g.add(gem);let ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.025,8,24),mat(0xf2dca4,.5));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);stonePickups.push({g,got:false})}
+const enemyMat=mat(0x794b3d),enemyCloth=mat(0x6c5143);
+function soldier(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);sphere(g,0,1.95,0,.23,.26,.22,skin);sphere(g,0,2.1,-.02,.25,.15,.24,enemyMat);let body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.95,10),enemyCloth);body.position.y=1.25;body.castShadow=true;g.add(body);box(g,.33,1.45,0,.12,.75,.12,skin);let shield=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,12),mat(0x947447));shield.rotation.z=Math.PI/2;shield.position.set(.48,1.2,.2);g.add(shield);return g}
+const soldiers=[soldier(-9,-10),soldier(10,-19),soldier(-13,-32)];
+// distant giant silhouette at end of valley
+const giant=new THREE.Group();giant.position.set(0,0,-55);scene.add(giant);sphere(giant,0,2.9,0,.55,.6,.5,skin);let gb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.5,12),mat(0x725144));gb.position.y=1.45;gb.castShadow=true;giant.add(gb);box(giant,0,2.35,.05,1.5,.3,.9,mat(0x92724e));for(let x of [-.42,.42]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.9,4,8),leather);l.position.set(x,.15,0);giant.add(l)}
+// camera and input
+const keys={};let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,hearts=3,collected=0,started=false,paused=false,velocityY=0,onGround=true,walk=0,score=0;
+function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=collected<5?'MISSION 01 · Find the five glowing stones':'MISSION 01 · Approach the giant'}
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+function moveCharacter(dt){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);let dir=new THREE.Vector3(side,0,-forward);if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);david.position.addScaledVector(dir,dt*7);david.rotation.y=Math.atan2(dir.x,dir.z);walk+=dt*10;legL.rotation.x=Math.sin(walk)*.45;legR.rotation.x=-Math.sin(walk)*.45;armL.rotation.x=-Math.sin(walk)*.3;armR.rotation.x=Math.sin(walk)*.3}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
+if((keys.Space||keys.jump)&&onGround){velocityY=8.2;onGround=false}velocityY-=19*dt;david.position.y+=velocityY*dt;if(david.position.y<=0){david.position.y=0;velocityY=0;onGround=true}
+david.position.x=THREE.MathUtils.clamp(david.position.x,-23,23);david.position.z=THREE.MathUtils.clamp(david.position.z,-57,31);
 }
-function roundRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function draw(){
- ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6e8da0');sky.addColorStop(.62,'#d5b98d');sky.addColorStop(1,'#8b694c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant hills
- for(let layer=0;layer<3;layer++){ctx.fillStyle=['#61766e','#806e5b','#9a7955'][layer];ctx.beginPath();ctx.moveTo(0,350+layer*24);for(let x=0;x<=W+80;x+=80){let y=255+layer*37+Math.sin((x+camera*.12+layer*90)/145)*35;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill()}
- // sun and clouds
- ctx.fillStyle='#ffe3a3';ctx.beginPath();ctx.arc(970,95,37,0,Math.PI*2);ctx.fill();
- for(let i=0;i<7;i++){let x=((i*230-camera*.22)%(W+180)+W+180)%(W+180)-60;roundRect(x,85+(i%3)*32,100,17,12,'#f5e8d2aa')}
- // ground
- ctx.fillStyle='#74543b';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#b99a69';ctx.fillRect(0,ground,W,8);
- for(let x=0;x<W;x+=42){ctx.fillStyle='#a8875b';ctx.fillRect(x,ground+24+(x%4)*3,18,3)}
- // rocks/platforms
- platforms.forEach(p=>{roundRect(p.x-camera,p.y,p.w,15,5,'#6a5b4c');roundRect(p.x-camera,p.y, p.w,5,3,'#c2a77a')});
- rocks.forEach(r=>{if(!r.taken){ctx.fillStyle='#f1dfb9';ctx.beginPath();ctx.ellipse(r.x-camera,r.y-8,10,6,-.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff2cf';ctx.stroke()}});
- // ancient city silhouettes
- for(let i=0;i<9;i++){let x=i*265-camera*.82;if(x<-150||x>W+100)continue;ctx.fillStyle='#7b6651';ctx.fillRect(x,255+(i%2)*30,105,175);ctx.fillStyle='#a88a67';ctx.fillRect(x+15,230+(i%2)*30,75,25);ctx.fillStyle='#443d36';for(let j=0;j<3;j++)ctx.fillRect(x+18+j*30,285+(i%2)*30,13,30)}
- // guards
- guards.forEach(g=>{if(!g.alive)return;let x=g.x-camera;if(x<-50||x>W+50)return;drawPerson(x,ground-58,'#9a4f39',true)});
- // boss
- if(boss.active&&boss.hp>0){drawGiant(boss.x-camera,ground-158);ctx.fillStyle='#241b1b';ctx.fillRect(boss.x-camera-45,ground-183,90,7);ctx.fillStyle='#bd493d';ctx.fillRect(boss.x-camera-45,ground-183,90*boss.hp/3,7)}
- // David
- let px=player.x-camera;if(!(player.inv>0&&frame%8<4))drawDavid(px,player.y);
- // projectiles
- projectiles.forEach(p=>{ctx.fillStyle='#fff0c7';ctx.beginPath();ctx.arc(p.x-camera,p.y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f6d38c';ctx.beginPath();ctx.moveTo(p.x-camera-12,p.y+3);ctx.lineTo(p.x-camera+12,p.y-3);ctx.stroke()});
- particles.forEach(p=>{ctx.globalAlpha=p.life/35;ctx.fillStyle=p.color;ctx.fillRect(p.x-camera,p.y,4,4)});ctx.globalAlpha=1;
- // valley title
- if(camera<80){ctx.fillStyle='#fff2d2';ctx.font='bold 18px Georgia';ctx.fillText('THE VALLEY OF ELAH',38,485);ctx.font='12px Arial';ctx.fillText('A story of courage from 1 Samuel 17',38,505)}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);for(const p of stonePickups){if(!p.got){p.g.rotation.y+=dt*1.2;p.g.position.y=.85+Math.sin(t*.002+p.g.position.z)*.13;if(david.position.distanceTo(p.g.position)<1.65){p.got=true;scene.remove(p.g);collected++;score+=100;updateHud()}}}
+for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(david.position.distanceTo(s.position)<1.45){hearts--;s.position.x=30;updateHud();if(hearts<=0){paused=true;document.getElementById('overlay').style.display='grid';document.querySelector('.card').innerHTML='<div class="eyebrow">MISSION RESTART</div><h1>Gather your courage</h1><p>You were stopped on the journey. Try the valley again.</p><button id="again">RESTART MISSION</button>';document.getElementById('again').onclick=()=>location.reload()}}}
 }
-function drawPerson(x,y,color,enemy=false){ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.beginPath();ctx.arc(18,10,11,0,7);ctx.fill();ctx.fillStyle=enemy?'#d1b18b':'#b9784c';ctx.fillRect(8,21,20,28);ctx.strokeStyle='#342a25';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(12,47);ctx.lineTo(7,59);ctx.moveTo(24,47);ctx.lineTo(30,59);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(8,27);ctx.lineTo(-1,40);ctx.moveTo(28,27);ctx.lineTo(38,36);ctx.stroke();if(enemy){ctx.fillStyle='#d6bd91';ctx.fillRect(4,20,28,5)}else{ctx.strokeStyle='#e7c78d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(30,35,10,-1,1);ctx.stroke()}ctx.restore()}
-function drawDavid(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#4d6c63';ctx.beginPath();ctx.arc(18,12,12,0,7);ctx.fill();ctx.fillStyle='#b8754d';ctx.fillRect(7,23,23,27);ctx.fillStyle='#c9a05e';ctx.fillRect(6,22,25,6);ctx.strokeStyle='#302c2a';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(12,48);ctx.lineTo(8,61);ctx.moveTo(25,48);ctx.lineTo(29,61);ctx.stroke();ctx.strokeStyle='#e5c47f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(31,31,12,-1.2,1.2);ctx.stroke();ctx.fillStyle='#e8c47b';ctx.fillRect(9,4,18,4);ctx.restore()}
-function drawGiant(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#7d4938';ctx.beginPath();ctx.arc(45,20,25,0,7);ctx.fill();ctx.fillStyle='#76584b';ctx.fillRect(12,45,66,75);ctx.fillStyle='#b18b62';ctx.fillRect(8,48,74,15);ctx.strokeStyle='#42322b';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(22,116);ctx.lineTo(12,158);ctx.moveTo(67,116);ctx.lineTo(78,158);ctx.stroke();ctx.fillStyle='#c5a16b';ctx.fillRect(4,55,18,46);ctx.fillRect(68,55,18,46);ctx.restore()}
-function loop(t){if(state!=='play')return;let dt=Math.min(32,t-(last||t));last=t;if(dt>0)update();draw();requestAnimationFrame(loop)}
-function keydown(e){let k=e.key.toLowerCase();if(['arrowleft','arrowright',' ','arrowup'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k===' '||k==='w'||k==='arrowup')keys.jump=true;if(k==='e'||k==='f')sling()}
-function keyup(e){let k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;if(k===' '||k==='w'||k==='arrowup')keys.jump=false}
-document.addEventListener('keydown',keydown);document.addEventListener('keyup',keyup);
-document.querySelectorAll('.control').forEach(b=>{let k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;if(k==='sling'){sling();keys.sling=false}};const up=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
-$('start').onclick=start;$('restart').onclick=restart;$('pause').onclick=()=>{if(state==='play'){state='paused';panel('Paused','Take a breath. Your progress in this mission is still here.','RESUME',()=>{state='play';$('message').style.display='none';last=0;requestAnimationFrame(loop)})}};$('sound').onclick=()=>{sound=!sound;$('sound').textContent='SOUND: '+(sound?'ON':'OFF')};
-guards.forEach((g,i)=>g.homeMax=g.x+100);ui();draw();
-})();
-</script>
-</body></html>
+let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
+const clock=new THREE.Clock();function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent='Explore the valley · Collect all five glowing stones';};updateHud();requestAnimationFrame(animate);
+</script></body></html>
