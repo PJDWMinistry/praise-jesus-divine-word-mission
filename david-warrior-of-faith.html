@@ -8,8 +8,10 @@
 @media(max-width:700px){.controls{display:flex}.bottom{bottom:150px}.objective{top:88px;left:12px}.top{padding:12px}.stats{gap:4px;font-size:10px}.chip{padding:7px 8px}}
 </style>
 </head><body><div id="game"></div>
-<div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">STONES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
+<div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">CLUES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
 <div class="controls" id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="actions"><button data-k="jump">⬆</button><button data-k="action">◎</button></div></div>
+<div id="discovery" style="display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 30px));padding:24px;background:#18283a;border:1px solid #d8b56f;border-radius:16px;box-shadow:0 22px 70px #000c;color:#f5ead4">
+<div style="font:10px Arial;letter-spacing:.2em;color:#d8b56f">BIBLE DISCOVERY · FIELD NOTES</div><h2 id="discoveryTitle" style="color:#f1d59d;font-weight:500"></h2><p id="discoveryText" style="font:14px/1.65 Arial"></p><p id="discoveryVerse" style="font:italic 12px Georgia;color:#d9bc83"></p><button id="closeDiscovery" style="padding:10px 20px;border:0;border-radius:24px;background:#d8b56f;color:#17202b;font-weight:bold">CONTINUE EXPLORING</button></div>
 <div class="overlay" id="overlay"><div class="card"><div class="eyebrow">PRAISE JESUS DIVINE WORD MISSION</div><h1>The Valley of Elah</h1><p>Step into David’s story in a third-person 3D world. Explore the valley, gather five smooth stones and prepare for the giant’s challenge.</p><p>Move with WASD or arrow keys. Jump with Space. Drag the screen to rotate the camera. On phones, use the on-screen controls.</p><button id="begin">ENTER THE VALLEY</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -70,7 +72,41 @@ const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.78,0
 for(const g of [legL,legR]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),leather);leg.position.y=-.28;leg.castShadow=true;g.add(leg);let sandal=box(g,0,-.59,.09,.27,.12,.42,wood)}
 const sling=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),gold);sling.position.set(.52,1.4,.05);sling.rotation.y=.7;torso.add(sling);
 david.position.set(0,0,18);david.rotation.y=Math.PI;
-const stonePickups=[];for(let i=0;i<5;i++){let g=new THREE.Group();g.position.set((i-2)*3.1+(i%2)*.6,.8,7-i*5);let gem=new THREE.Mesh(new THREE.DodecahedronGeometry(.38,1),gold);gem.scale.set(1,.6,.85);gem.castShadow=true;g.add(gem);let ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.025,8,24),mat(0xf2dca4,.5));ring.rotation.x=Math.PI/2;g.add(ring);scene.add(g);stonePickups.push({g,got:false})}
+
+const discoveries=[
+{title:"The Stone Tablets",text:"The Ten Commandments are recorded in Exodus 20. Explore this clue and learn the covenant instructions given to Israel.",verse:"Exodus 20:1–17",kind:"tablets",x:-7,z:8},
+{title:"The Bronze Altar",text:"The altar stood in the Tabernacle courtyard and was central to Israel's worship under the covenant.",verse:"Exodus 27:1–8",kind:"altar",x:8,z:0},
+{title:"The Golden Lampstand",text:"The golden lampstand, also called the menorah, stood in the Holy Place of the Tabernacle.",verse:"Exodus 25:31–40",kind:"lamp",x:-9,z:-12},
+{title:"The Table of Showbread",text:"The table held the bread of the Presence. Its design is described among the Tabernacle furnishings.",verse:"Exodus 25:23–30",kind:"table",x:9,z:-25},
+{title:"The Ark of the Covenant",text:"The Ark was a sacred chest made according to the instructions in Exodus. The covenant tablets are associated with it in the Biblical account.",verse:"Exodus 25:10–22; Hebrews 9:4",kind:"ark",x:0,z:-43}
+];
+const artifacts=[];
+function createArtifact(d){
+ const g=new THREE.Group();g.position.set(d.x,0,d.z);scene.add(g);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,32),new THREE.MeshBasicMaterial({color:0xf4d58b}));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);
+ if(d.kind==="tablets"){for(let n=0;n<2;n++){const t=box(g,(n-.5)*.5,.85,0,.72,1.2,.2,sandLight);t.rotation.z=n?-.06:.06;for(let j=0;j<4;j++)box(g,(n-.5)*.5,.48+j*.17,.11,.22,.018,.015,gold)}}
+ if(d.kind==="altar"){box(g,0,.55,0,1.4,1.1,1.2,sandLight);box(g,0,1.13,0,1.55,.12,1.35,gold)}
+ if(d.kind==="lamp"){box(g,0,.8,0,.12,1.5,.12,gold);for(let x of [-.65,-.32,.32,.65]){let b=box(g,x*.7,1.05,0,.07,.8,.07,gold);b.rotation.z=-x*.8; sphere(g,x,1.48,0,.15,.1,.15,gold)}}
+ if(d.kind==="table"){box(g,0,.8,0,1.5,.16,.8,wood);for(let x of [-.6,.6])for(let z of [-.27,.27])box(g,x,.38,z,.09,.8,.09,gold);for(let i=0;i<3;i++)sphere(g,-.4+i*.4,.98,0,.18,.1,.18,sandLight)}
+ if(d.kind==="ark"){box(g,0,.65,0,1.5,.85,.85,wood);box(g,0,1.1,0,1.65,.15,.95,gold);for(let x of [-.6,.6])box(g,x,.63,.55,.08,.08,1.8,gold)}
+ return {g,d,found:false,ring};
+}
+discoveries.forEach(d=>artifacts.push(createArtifact(d)));
+let nearbyArtifact=null;
+function examineArtifact(){
+ if(!nearbyArtifact||paused)return;
+ const a=nearbyArtifact;if(a.found)return;a.found=true;collected++;score+=200;
+ document.getElementById("discoveryTitle").textContent=a.d.title;
+ document.getElementById("discoveryText").textContent=a.d.text;
+ document.getElementById("discoveryVerse").textContent="Bible reference: "+a.d.verse;
+ document.getElementById("discovery").style.display="block";paused=true;updateHud();
+ a.ring.material.color.set(0x78b98b);
+}
+function checkNearby(){
+ nearbyArtifact=null;let best=3.5;
+ for(const a of artifacts){if(a.found)continue;const d=david.position.distanceTo(a.g.position);if(d<best){best=d;nearbyArtifact=a}}
+ document.getElementById("tip").textContent=nearbyArtifact?"Press E / ◎ to examine: "+nearbyArtifact.d.title:"Explore the site · Find and examine the five Biblical discoveries";
+}
 const enemyMat=mat(0x794b3d),enemyCloth=mat(0x6c5143);
 function soldier(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);sphere(g,0,1.95,0,.23,.26,.22,skin);sphere(g,0,2.1,-.02,.25,.15,.24,enemyMat);let body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.95,10),enemyCloth);body.position.y=1.25;body.castShadow=true;g.add(body);box(g,.33,1.45,0,.12,.75,.12,skin);let shield=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,12),mat(0x947447));shield.rotation.z=Math.PI/2;shield.position.set(.48,1.2,.2);g.add(shield);return g}
 const soldiers=[soldier(-9,-10),soldier(10,-19),soldier(-13,-32)];
@@ -78,18 +114,18 @@ const soldiers=[soldier(-9,-10),soldier(10,-19),soldier(-13,-32)];
 const giant=new THREE.Group();giant.position.set(0,0,-55);scene.add(giant);sphere(giant,0,2.9,0,.55,.6,.5,skin);let gb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.5,12),mat(0x725144));gb.position.y=1.45;gb.castShadow=true;giant.add(gb);box(giant,0,2.35,.05,1.5,.3,.9,mat(0x92724e));for(let x of [-.42,.42]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.9,4,8),leather);l.position.set(x,.15,0);giant.add(l)}
 // camera and input
 const keys={};let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,hearts=3,collected=0,started=false,paused=false,velocityY=0,onGround=true,walk=0,score=0;
-function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=collected<5?'MISSION 01 · Find the five glowing stones':'MISSION 01 · Approach the giant'}
-addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=collected<5?'MISSION 01 · Discover Biblical artifacts':'MISSION 01 · Expedition complete'}
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('keydown',e=>{if(e.code==='KeyE')examineArtifact()});
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
 function moveCharacter(dt){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);let dir=new THREE.Vector3(side,0,-forward);if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);david.position.addScaledVector(dir,dt*7);david.rotation.y=Math.atan2(dir.x,dir.z);walk+=dt*10;legL.rotation.x=Math.sin(walk)*.45;legR.rotation.x=-Math.sin(walk)*.45;armL.rotation.x=-Math.sin(walk)*.3;armR.rotation.x=Math.sin(walk)*.3}else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
 if((keys.Space||keys.jump)&&onGround){velocityY=8.2;onGround=false}velocityY-=19*dt;david.position.y+=velocityY*dt;if(david.position.y<=0){david.position.y=0;velocityY=0;onGround=true}
 david.position.x=THREE.MathUtils.clamp(david.position.x,-23,23);david.position.z=THREE.MathUtils.clamp(david.position.z,-57,31);
 }
-function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const p of stonePickups){if(!p.got){p.g.rotation.y+=dt*1.2;p.g.position.y=.85+Math.sin(t*.002+p.g.position.z)*.13;if(david.position.distanceTo(p.g.position)<1.65){p.got=true;scene.remove(p.g);collected++;score+=100;updateHud()}}}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const a of artifacts){if(!a.found){a.g.rotation.y+=dt*.12;a.ring.rotation.z+=dt*.4}}checkNearby();
 for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(david.position.distanceTo(s.position)<1.45){hearts--;s.position.x=30;updateHud();if(hearts<=0){paused=true;document.getElementById('overlay').style.display='grid';document.querySelector('.card').innerHTML='<div class="eyebrow">MISSION RESTART</div><h1>Gather your courage</h1><p>You were stopped on the journey. Try the valley again.</p><button id="again">RESTART MISSION</button>';document.getElementById('again').onclick=()=>location.reload()}}}
 }
 let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
 const clock=new THREE.Clock();function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-document.getElementById('begin').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent='Explore the valley · Collect all five glowing stones';};updateHud();requestAnimationFrame(animate);
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent='Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
 </script></body></html>
