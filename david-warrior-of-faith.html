@@ -21,7 +21,18 @@ scene.add(new THREE.HemisphereLight(0xe4f0fa,0x766047,2.0));
 const sun=new THREE.DirectionalLight(0xffdfad,3.1);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const sand=mat(0xb39469),sandLight=mat(0xc7a77a),stone=mat(0x887e6c),darkStone=mat(0x5f5a52),leaf=mat(0x566c4d),leaf2=mat(0x71805a),wood=mat(0x624a35),cloth=mat(0x526c69),skin=mat(0xa96f4d),leather=mat(0x443b32),gold=mat(0xd8b56f,.55);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240,1,1),sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Procedural high-frequency surface maps add a more grounded, natural material finish.
+function noiseTexture(base, speck, count=9000){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);for(let i=0;i<count;i++){g.globalAlpha=Math.random()*.22;g.fillStyle=speck;const s=Math.random()*3+.4;g.fillRect(Math.random()*512,Math.random()*512,s,s)}g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);t.colorSpace=THREE.SRGBColorSpace;return t}
+sand.map=noiseTexture('#b39469','#6c5238',16000);sand.roughness=1;sand.needsUpdate=true;
+stone.map=noiseTexture('#887e6c','#403d37',6500);stone.roughness=.96;stone.needsUpdate=true;
+cloth.map=noiseTexture('#526c69','#d0c4a0',2500);cloth.roughness=.98;cloth.needsUpdate=true;
+wood.map=noiseTexture('#624a35','#21170f',5000);wood.roughness=.95;wood.needsUpdate=true;
+const groundGeo=new THREE.PlaneGeometry(240,240,100,100);
+const pos=groundGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);pos.setZ(i,Math.sin(x*.17)*.18+Math.cos(z*.13)*.22+Math.sin((x+z)*.07)*.28)}groundGeo.computeVertexNormals();
+const ground=new THREE.Mesh(groundGeo,sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Warm atmospheric sun disc, distant haze and drifting dust motes.
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0xffd99a}));sunDisc.position.set(-42,34,-95);scene.add(sunDisc);
+const dustGeo=new THREE.BufferGeometry(),dustCount=260,dustPos=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*85;dustPos[i*3+1]=1+Math.random()*13;dustPos[i*3+2]=(Math.random()-.5)*95}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf4d9a2,size:.09,transparent:true,opacity:.48}));scene.add(dust);
 function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function sphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
 function rock(x,z,s=1){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),Math.random()>.5?stone:darkStone);o.position.set(x,s*.55,z);o.rotation.set(Math.random(),Math.random(),Math.random());o.scale.set(1,.65,.9);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
@@ -46,6 +57,13 @@ const tunic= new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.9,12),cloth);tun
 sphere(torso,0,2.13,0,.23,.27,.23,skin);
 const hair=sphere(torso,0,2.29,-.015,.25,.23,.24,mat(0x382b22));hair.position.z=-.02;
 const headband= new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,24),gold);headband.position.set(0,2.2,0);headband.rotation.x=Math.PI/2;torso.add(headband);
+// Face framing curls, beard, leather belt, shoulder wrap and stitched tunic details.
+sphere(torso,0,1.98,.19,.16,.22,.13,mat(0x38271f));
+for(let i=0;i<7;i++){const curl=sphere(torso,(i-3)*.065,2.31+(i%2)*.035,.08,.075,.10,.075,mat(0x30251f));curl.rotation.z=(i-3)*.13}
+const belt= new THREE.Mesh(new THREE.TorusGeometry(.36,.045,8,32),wood);belt.position.set(0,1.30,0);belt.rotation.x=Math.PI/2;belt.scale.set(1,.72,1);torso.add(belt);
+const shoulder= new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),mat(0x8b7355));shoulder.position.set(-.29,1.72,.015);shoulder.rotation.z=-.48;torso.add(shoulder);
+for(let i=0;i<4;i++){const seam=box(torso,-.22+i*.14,1.18,.245,.018,.48,.012,mat(0x9a9278));seam.rotation.z=.04}
+const pouch=box(torso,.32,1.18,.12,.2,.24,.17,wood);pouch.rotation.z=-.12;
 const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.38,1.77,0);armR.position.set(.38,1.77,0);torso.add(armL,armR);
 for(const [g,side] of [[armL,-1],[armR,1]]){let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.42,4,8),skin);upper.position.y=-.27;upper.rotation.z=side*.18;upper.castShadow=true;g.add(upper);let hand=sphere(g,0,-.54,0,.12,.13,.12,skin)}
 const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.78,0);legR.position.set(.19,.78,0);torso.add(legL,legR);
@@ -68,7 +86,7 @@ function moveCharacter(dt){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS|
 if((keys.Space||keys.jump)&&onGround){velocityY=8.2;onGround=false}velocityY-=19*dt;david.position.y+=velocityY*dt;if(david.position.y<=0){david.position.y=0;velocityY=0;onGround=true}
 david.position.x=THREE.MathUtils.clamp(david.position.x,-23,23);david.position.z=THREE.MathUtils.clamp(david.position.z,-57,31);
 }
-function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);for(const p of stonePickups){if(!p.got){p.g.rotation.y+=dt*1.2;p.g.position.y=.85+Math.sin(t*.002+p.g.position.z)*.13;if(david.position.distanceTo(p.g.position)<1.65){p.got=true;scene.remove(p.g);collected++;score+=100;updateHud()}}}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const p of stonePickups){if(!p.got){p.g.rotation.y+=dt*1.2;p.g.position.y=.85+Math.sin(t*.002+p.g.position.z)*.13;if(david.position.distanceTo(p.g.position)<1.65){p.got=true;scene.remove(p.g);collected++;score+=100;updateHud()}}}
 for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(david.position.distanceTo(s.position)<1.45){hearts--;s.position.x=30;updateHud();if(hearts<=0){paused=true;document.getElementById('overlay').style.display='grid';document.querySelector('.card').innerHTML='<div class="eyebrow">MISSION RESTART</div><h1>Gather your courage</h1><p>You were stopped on the journey. Try the valley again.</p><button id="again">RESTART MISSION</button>';document.getElementById('again').onclick=()=>location.reload()}}}
 }
 let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
