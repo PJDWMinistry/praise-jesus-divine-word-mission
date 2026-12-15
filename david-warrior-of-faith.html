@@ -9,6 +9,8 @@
 #controls .actions button{min-width:64px;min-height:54px;font-weight:800;touch-action:none}</style>
 </head><body><div id="game"></div>
 <div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">CLUES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
+<button id="wordHopStart" style="position:fixed;z-index:7;left:18px;top:155px;border:1px solid #f5d48b;background:linear-gradient(135deg,#f5d48b,#b77d35);color:#172331;padding:11px 16px;border-radius:24px;font:bold 11px Arial;letter-spacing:.08em;box-shadow:0 5px 20px #0007">✦ WORD HOP CHALLENGE</button>
+<div id="wordHopHud" style="display:none;position:fixed;z-index:7;left:18px;top:205px;max-width:220px;padding:11px 14px;border:1px solid #f3d18a;border-radius:12px;background:#102033ef;color:#fff0ce;font:12px/1.5 Arial;pointer-events:none"><b style="color:#f3d18a">BIBLE WORD HOP</b><div id="wordHopProgress">0 / 6 words</div><div id="wordHopMessage">Jump and catch the glowing words!</div></div>
 <div id="navPanel" style="position:fixed;z-index:5;right:14px;top:14px;width:156px;padding:9px;border:1px solid #d8b56f88;border-radius:12px;background:#101b25dd;color:#f4e8d1;font:11px Arial;backdrop-filter:blur(5px);pointer-events:none"><div style="letter-spacing:.15em;color:#e2c27f;font-size:9px">FIELD MAP · NORTH ↑</div><canvas id="radar" width="136" height="112" style="display:block;width:136px;height:112px;margin:5px auto"></canvas><div id="waypointText" style="color:#fff0cf;line-height:1.4">Finding nearest clue…</div></div>
 <div class="controls" id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="actions"><button data-k="jump">⬆</button><button data-k="action">◎</button></div></div>
 <div id="discovery" style="display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 30px));padding:24px;background:#18283a;border:1px solid #d8b56f;border-radius:16px;box-shadow:0 22px 70px #000c;color:#f5ead4">
@@ -154,6 +156,31 @@ function drawRadar(){
  let nearest=null,dist=1e9;for(const a of artifacts){if(a.found)continue;const d=david.position.distanceTo(a.g.position);if(d<dist){dist=d;nearest=a}}
  document.getElementById('waypointText').textContent=nearest?('NEXT: '+nearest.d.title+' · '+Math.round(dist)+'m'):'All clues discovered · Mission complete';
 }
+
+const hopWords=[{word:"FAITH",verse:"Hebrews 11:1",x:-5,z:13},{word:"HOPE",verse:"Romans 15:13",x:4,z:7},{word:"LOVE",verse:"1 Corinthians 13:13",x:-5,z:-1},{word:"PEACE",verse:"John 14:27",x:5,z:-9},{word:"TRUTH",verse:"John 8:32",x:-4,z:-17},{word:"LIGHT",verse:"Matthew 5:14",x:4,z:-25}];
+let hopActive=false,hopCaught=0,hopPickups=[];
+function makeWordSprite(word){
+ const c=document.createElement('canvas');c.width=512;c.height=180;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,180);ctx.shadowColor='#ffd66e';ctx.shadowBlur=28;ctx.fillStyle='#182b3d';ctx.strokeStyle='#f6d78e';ctx.lineWidth=9;ctx.beginPath();ctx.roundRect(20,20,472,140,42);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#fff1c8';ctx.font='bold 66px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(word,256,91);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(3,1.05,1);return sprite;
+}
+function startWordHop(){
+ if(!started){document.getElementById('tip').textContent='Press PLAY first, then start Word Hop!';return}
+ if(missionNoah){document.getElementById('tip').textContent='Word Hop is available in David’s valley.';return}
+ hopPickups.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});hopPickups=[];hopCaught=0;hopActive=true;paused=false;
+ hopWords.forEach((w,i)=>{const sprite=makeWordSprite(w.word);sprite.position.set(w.x,2.05,w.z);scene.add(sprite);const glow=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,24),new THREE.MeshBasicMaterial({color:0xffd46d}));glow.rotation.x=Math.PI/2;glow.position.set(w.x,.1,w.z);scene.add(glow);hopPickups.push({sprite,glow,data:w,caught:false,baseY:2.05,phase:i*.8})});
+ document.getElementById('wordHopHud').style.display='block';document.getElementById('wordHopProgress').textContent='0 / 6 words';document.getElementById('wordHopMessage').textContent='Jump with SPACE / ⬆ and catch the glowing words!';document.getElementById('wordHopStart').textContent='↻ RESTART WORD HOP';document.getElementById('tip').textContent='WORD HOP: Jump up and catch the glowing Bible words!';
+}
+function updateWordHop(dt,t){
+ if(!hopActive)return;
+ for(const p of hopPickups){if(p.caught)continue;p.sprite.position.y=p.baseY+Math.sin(t*.002+p.phase)*.16;
+ const d=Math.hypot(david.position.x-p.data.x,david.position.z-p.data.z);
+ if(d<1.8&&david.position.y>.42){p.caught=true;scene.remove(p.sprite);scene.remove(p.glow);hopCaught++;score+=50;document.getElementById('wordHopProgress').textContent=hopCaught+' / 6 words';document.getElementById('wordHopMessage').textContent='+'+p.data.word+' · '+p.data.verse;
+ if(hopCaught===6){hopActive=false;document.getElementById('wordHopMessage').textContent='✦ WON! You caught every Bible word. +300 points';document.getElementById('tip').textContent='WORD HOP COMPLETE! Tap restart to play again.'}
+ }
+ }
+}
+document.getElementById('wordHopStart').addEventListener('click',startWordHop);
+
 function checkNearby(){
  nearbyArtifact=null;let best=1e9;
  for(const a of artifacts){if(a.found)continue;const dx=david.position.x-a.g.position.x,dz=david.position.z-a.g.position.z;const d=Math.hypot(dx,dz);if(d<best){best=d;nearbyArtifact=a}}
@@ -194,7 +221,7 @@ function moveCharacter(dt){
  velocityY-=19*dt;david.position.y+=velocityY*dt;const floor=groundHeight(david.position.x,david.position.z);
  if(david.position.y<=floor){david.position.y=floor;velocityY=0;onGround=true}
 }
-function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const a of artifacts){if(!a.found){a.beacon.rotation.y=0}}checkNearby();
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){moveCharacter(dt);updateWordHop(dt,t);const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const a of artifacts){if(!a.found){a.beacon.rotation.y=0}}checkNearby();
 for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(david.position.distanceTo(s.position)<1.45){hearts--;s.position.x=30;updateHud();if(hearts<=0){paused=true;document.getElementById('overlay').style.display='grid';document.querySelector('.card').innerHTML='<div class="eyebrow">MISSION RESTART</div><h1>Gather your courage</h1><p>You were stopped on the journey. Try the valley again.</p><button id="again">RESTART MISSION</button>';document.getElementById('again').onclick=()=>location.reload()}}}
 }
 let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
