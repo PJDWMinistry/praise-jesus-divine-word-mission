@@ -6,7 +6,7 @@
 .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#0814218c,#081421d9);z-index:4}.card{width:min(510px,100%);padding:28px;background:linear-gradient(145deg,#243447f5,#101a27f5);border:1px solid #c6a568;border-radius:17px;text-align:center;box-shadow:0 20px 70px #0009}.eyebrow{font:10px Arial;letter-spacing:.24em;color:#d7b779}.card h1{font-size:clamp(28px,6vw,46px);font-weight:500;color:#f1d59d;margin:12px 0}.card p{font:14px/1.6 Arial;color:#d3d5d5}.card button{background:linear-gradient(#f3dba7,#bd9657);color:#17202b;border:0;border-radius:30px;padding:13px 25px;font-weight:bold;margin-top:10px;cursor:pointer}
 .controls{position:fixed;bottom:24px;left:20px;right:20px;display:none;justify-content:space-between;pointer-events:none;z-index:3}.pad,.actions{display:flex;gap:9px;pointer-events:auto}.controls button{width:55px;height:53px;border-radius:14px;border:1px solid #e5c47d99;background:#122235c9;color:#fff;font-size:20px;touch-action:none}.controls button:active{background:#9a7845}.hide{display:none!important}
 @media(max-width:700px){.controls{display:flex}.bottom{bottom:150px}.objective{top:88px;left:12px}.top{padding:12px}.stats{gap:4px;font-size:10px}.chip{padding:7px 8px}}
-</style>
+#controls .actions button{min-width:64px;min-height:54px;font-weight:800;touch-action:none}</style>
 </head><body><div id="game"></div>
 <div class="hud"><div class="top"><div class="logo">DAVID: WARRIOR OF FAITH<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">CLUES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Valley of Elah</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
 <div id="navPanel" style="position:fixed;z-index:5;right:14px;top:14px;width:156px;padding:9px;border:1px solid #d8b56f88;border-radius:12px;background:#101b25dd;color:#f4e8d1;font:11px Arial;backdrop-filter:blur(5px);pointer-events:none"><div style="letter-spacing:.15em;color:#e2c27f;font-size:9px">FIELD MAP · NORTH ↑</div><canvas id="radar" width="136" height="112" style="display:block;width:136px;height:112px;margin:5px auto"></canvas><div id="waypointText" style="color:#fff0cf;line-height:1.4">Finding nearest clue…</div></div>
@@ -105,6 +105,8 @@ discoveries.forEach(d=>artifacts.push(createArtifact(d)));
 let nearbyArtifact=null;
 function examineArtifact(){
  if(!nearbyArtifact||paused)return;
+ const horizontal=Math.hypot(david.position.x-nearbyArtifact.g.position.x,david.position.z-nearbyArtifact.g.position.z);
+ if(horizontal>6){document.getElementById("tip").textContent="Move closer to the glowing object first.";return}
  const a=nearbyArtifact;if(a.found)return;a.found=true;collected++;score+=200;
  document.getElementById("discoveryTitle").textContent=a.d.title;
  document.getElementById("discoveryText").textContent=a.d.text;
@@ -147,15 +149,27 @@ function drawRadar(){
  const c=document.getElementById('radar'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#263846';ctx.fillRect(0,0,c.width,c.height);
  ctx.strokeStyle='#8c9a9a';ctx.globalAlpha=.45;for(let x=8;x<136;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,112);ctx.stroke()}for(let y=8;y<112;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(136,y);ctx.stroke()}ctx.globalAlpha=1;
  const px=(david.position.x+24)/48*136,py=(david.position.z+58)/90*112;
- for(const a of artifacts){if(a.found)continue;const ax=(a.d.x+24)/48*136,ay=(a.d.z+58)/90*112;ctx.fillStyle='#f4cf70';ctx.beginPath();ctx.arc(ax,ay,4,0,Math.PI*2);ctx.fill()}
+ for(const a of artifacts){if(a.found)continue;const ax=(a.d.x+24)/48*136,ay=(a.d.z+58)/90*112;ctx.fillStyle='#f4cf70';ctx.beginPath();ctx.arc(ax,ay,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ax,ay,8,0,Math.PI*2);ctx.stroke()}
  ctx.fillStyle='#8fe0d0';ctx.save();ctx.translate(px,py);ctx.rotate(david.rotation.y);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
  let nearest=null,dist=1e9;for(const a of artifacts){if(a.found)continue;const d=david.position.distanceTo(a.g.position);if(d<dist){dist=d;nearest=a}}
  document.getElementById('waypointText').textContent=nearest?('NEXT: '+nearest.d.title+' · '+Math.round(dist)+'m'):'All clues discovered · Mission complete';
 }
 function checkNearby(){
- nearbyArtifact=null;let best=3.5;
- for(const a of artifacts){if(a.found)continue;const d=david.position.distanceTo(a.g.position);if(d<best){best=d;nearbyArtifact=a}}
- drawRadar();document.getElementById("tip").textContent=nearbyArtifact?"Press E / ◎ to examine: "+nearbyArtifact.d.title:"Explore the site · Find and examine the five Biblical discoveries";
+ nearbyArtifact=null;let best=1e9;
+ for(const a of artifacts){if(a.found)continue;const dx=david.position.x-a.g.position.x,dz=david.position.z-a.g.position.z;const d=Math.hypot(dx,dz);if(d<best){best=d;nearbyArtifact=a}}
+ const tip=document.getElementById("tip"),action=document.querySelector('[data-k="action"]');
+ if(nearbyArtifact){
+  const d=Math.round(best*3);
+  document.getElementById("waypointText").textContent="NEXT CLUE · "+nearbyArtifact.d.title+" · "+d+"m";
+  tip.textContent=best<6?"YOU FOUND IT! Press E or tap EXAMINE to collect: "+nearbyArtifact.d.title:"Follow the gold marker · "+nearbyArtifact.d.title+" · "+d+"m away";
+  action.textContent=best<6?"EXAMINE":"◎";
+  action.style.background=best<6?"#d8b56f":"";
+  action.style.color=best<6?"#14202b":"";
+ }else{
+  tip.textContent="All discoveries collected · Mission complete";
+  action.textContent="◎";
+ }
+ drawRadar();
 }
 const enemyMat=mat(0x794b3d),enemyCloth=mat(0x6c5143);
 function soldier(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);sphere(g,0,1.95,0,.23,.26,.22,skin);sphere(g,0,2.1,-.02,.25,.15,.24,enemyMat);let body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.95,10),enemyCloth);body.position.y=1.25;body.castShadow=true;g.add(body);box(g,.33,1.45,0,.12,.75,.12,skin);let shield=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,12),mat(0x947447));shield.rotation.z=Math.PI/2;shield.position.set(.48,1.2,.2);g.add(shield);return g}
@@ -185,5 +199,5 @@ for(const s of soldiers){s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(davi
 }
 let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
 const clock=new THREE.Clock();function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
-document.getElementById('begin').onclick=()=>{started=true;paused=false;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent=missionNoah?'Explore the Ark worksite · Find five missing pieces':'Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.getElementById("nextMission").onclick=beginNoahMission;document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
+document.getElementById('begin').onclick=()=>{started=true;paused=false;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent=missionNoah?'Explore the Ark worksite · Find five missing pieces':'Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.getElementById("nextMission").onclick=beginNoahMission;document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});document.querySelector('[data-k=action]').addEventListener('click',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
 </script></body></html>
