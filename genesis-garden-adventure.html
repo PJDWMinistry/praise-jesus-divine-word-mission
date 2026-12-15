@@ -1,84 +1,363 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10231c"><title>Genesis: Garden of Eden | PJDW Adventure</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a27"><title>Genesis: Garden of Eden — 3D Bible Adventure</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c18;color:#f7f0df;font-family:system-ui,Arial}#game{display:block;width:100vw;height:100dvh;background:#182e27;touch-action:none}.hud{position:fixed;z-index:3;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}.pill{background:#101b18dc;border:1px solid #d8c18a66;border-radius:14px;padding:9px 13px;backdrop-filter:blur(8px);font-size:13px}.pill b{color:#f1d79d}.hudright{display:flex;gap:8px}.iconbtn{pointer-events:auto;background:#17241edc;border:1px solid #d8c18a88;color:#f4dfb0;border-radius:12px;padding:10px 13px;font-weight:700}.bottom{position:fixed;z-index:4;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.controls{display:flex;gap:9px;align-items:end;pointer-events:auto}.ctrl{width:58px;height:58px;border-radius:18px;border:1px solid #e7d09a88;background:#102019d9;color:#fff2d1;font-size:23px;font-weight:800;touch-action:none;box-shadow:0 5px 18px #0006}.ctrl.action{width:68px;height:68px;background:#72552bcf}.hint{max-width:260px;text-align:right;background:#101b18dc;padding:10px 13px;border-radius:12px;font-size:12px;color:#e8dec9}.modal{position:fixed;z-index:8;inset:0;background:#07110dcc;display:none;align-items:center;justify-content:center;padding:18px}.panel{width:min(520px,100%);background:linear-gradient(145deg,#273b2e,#14221d);border:1px solid #d6bd80;border-radius:22px;padding:25px;box-shadow:0 25px 80px #000b}.panel h2{font:500 30px Georgia;margin:8px 0;color:#f1d69a}.panel p{line-height:1.6;color:#e1ddcf}.panel .ref{color:#eacb83;font-size:12px;letter-spacing:.12em}.panel button,.primary{background:#e0c184;color:#1b1b13;border:0;border-radius:999px;padding:12px 20px;font-weight:800;margin-top:10px}.profile{position:fixed;z-index:10;inset:0;background:radial-gradient(ellipse at top,#405b43,#101c18 70%);display:flex;align-items:center;justify-content:center;padding:18px}.profilebox{width:min(430px,100%);background:#172720;border:1px solid #d8c18a77;border-radius:22px;padding:26px;text-align:center}.profilebox h1{font:500 34px Georgia;color:#f1d69a}.profilebox input{width:100%;padding:13px;border-radius:10px;border:1px solid #a99162;background:#0d1813;color:white;margin:8px 0}.profilebox label{display:block;text-align:left;font-size:13px;color:#d6c9ad}.avatar{width:74px;height:74px;border-radius:50%;margin:10px auto;background:#31493a;display:grid;place-items:center;font-size:30px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.small{font-size:12px;color:#bcb9a9;line-height:1.5}.progress{height:5px;background:#ffffff22;border-radius:9px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;width:0;background:#e2c17d} @media(min-width:800px){.ctrl{opacity:.78}} 
-</style></head><body>
-<canvas id="game" aria-label="Playable 2D Garden of Eden adventure"></canvas>
-<div class="hud"><div class="pill"><b id="playerName">Adventurer</b><br>GENESIS · CHAPTER 2 <div class="progress"><span id="bar"></span></div></div><div class="hudright"><div class="pill">★ <b id="score">0</b> pts</div><button class="iconbtn" id="mapBtn">MAP</button><button class="iconbtn" id="exitBtn">EXIT</button></div></div>
-<div class="bottom"><div class="controls"><button class="ctrl" id="left">←</button><button class="ctrl" id="right">→</button><button class="ctrl" id="jump">↑</button></div><div class="controls"><button class="ctrl action" id="interact">E</button></div></div>
-<div class="modal" id="discovery"><div class="panel"><div class="ref" id="ref">GENESIS 2:9</div><h2 id="title">Discovery</h2><p id="desc"></p><p class="small" id="extra"></p><button id="close">CONTINUE EXPLORING</button></div></div>
-<div class="modal" id="finish"><div class="panel"><div class="ref">CHAPTER 2 · EXPLORATION COMPLETE</div><h2>Well explored!</h2><p id="finishText"></p><p class="small">Your chapter progress is saved on this browser. The next chapter will unlock when it is added to the adventure.</p><button onclick="document.getElementById('finish').style.display='none'">RETURN TO GARDEN</button></div></div>
-<div class="profile" id="profile"><div class="profilebox"><div class="ref">PJDW BIBLE ADVENTURE · LEVEL 2</div><h1>Enter the Garden</h1><p class="small">Create your player profile to begin. Your explorer stays the same throughout this adventure.</p><div class="avatar" id="avatar">✦</div><label>Player name</label><input id="nameInput" maxlength="18" placeholder="Enter your name" value=""><label>Profile picture (optional)</label><input id="photoInput" type="file" accept="image/*"><button class="primary" id="start">ENTER THE GARDEN</button><p class="small">Profile and score are saved locally on this device for this preview.</p></div></div>
-<script>
-(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d');let W=innerWidth,H=innerHeight,dpr=1,cam=0,score=0,done=new Set(),keys={},touch={left:false,right:false},started=false,player={x:120,y:0,vx:0,vy:0,w:30,h:66,ground:false,face:1};const worldW=2600,groundY=()=>H*.79;
-const objects=[
-{x:520,type:'treeLife',name:'Tree of Life',ref:'GENESIS 2:9',desc:'The Tree of Life is named among the trees planted in the Garden of Eden. The tree stood in the middle of the garden.',extra:'Look closely at the garden and remember what Genesis tells us about this tree.'},
-{x:1110,type:'treeKnowledge',name:'Tree of the Knowledge of Good and Evil',ref:'GENESIS 2:9, 2:16–17',desc:'God gave Adam a command concerning the tree of the knowledge of good and evil. The passage describes the choice and its consequence.',extra:'Discovery clue: What instruction did God give Adam?'},
-{x:1740,type:'river',name:'The River in Eden',ref:'GENESIS 2:10–14',desc:'A river flowed out of Eden to water the garden and then divided into four river branches.',extra:'Four rivers are named: Pishon, Gihon, Tigris and Euphrates.'},
-{x:2250,type:'scroll',name:'The Garden Mission',ref:'GENESIS 2:15',desc:'God placed the man in the Garden of Eden to work it and take care of it.',extra:'Chapter 2 discovery complete. You have explored the main garden clues.'}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;color:#f4ead5;font-family:Georgia,serif}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:0;left:0;right:0;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#07111bd9,transparent)}.logo{font-size:clamp(15px,2.5vw,23px);letter-spacing:.06em;color:#efd29a;text-shadow:0 2px 12px #000}.logo small{display:block;font:9px Arial;letter-spacing:.22em;color:#e5dfd0;margin-top:4px}.stats{display:flex;gap:9px;font:12px Arial}.chip{background:#0b1724bb;border:1px solid #d9b87577;border-radius:30px;padding:8px 12px}.chip b{color:#f3d28c}.objective{position:absolute;left:22px;top:95px;background:#0a1725b9;border:1px solid #d9b87566;border-radius:9px;padding:10px 13px;font:12px Arial;color:#f5e7ca}.bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:11px Arial;color:#fff;background:#07111b99;padding:9px 14px;border-radius:30px;white-space:nowrap}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#0814218c,#081421d9);z-index:4}.card{width:min(510px,100%);padding:28px;background:linear-gradient(145deg,#243447f5,#101a27f5);border:1px solid #c6a568;border-radius:17px;text-align:center;box-shadow:0 20px 70px #0009}.eyebrow{font:10px Arial;letter-spacing:.24em;color:#d7b779}.card h1{font-size:clamp(28px,6vw,46px);font-weight:500;color:#f1d59d;margin:12px 0}.card p{font:14px/1.6 Arial;color:#d3d5d5}.card button{background:linear-gradient(#f3dba7,#bd9657);color:#17202b;border:0;border-radius:30px;padding:13px 25px;font-weight:bold;margin-top:10px;cursor:pointer}
+.controls{position:fixed;bottom:24px;left:20px;right:20px;display:none;justify-content:space-between;pointer-events:none;z-index:3}.pad,.actions{display:flex;gap:9px;pointer-events:auto}.controls button{width:55px;height:53px;border-radius:14px;border:1px solid #e5c47d99;background:#122235c9;color:#fff;font-size:20px;touch-action:none}.controls button:active{background:#9a7845}.hide{display:none!important}
+@media(max-width:700px){.controls{display:flex}.bottom{bottom:150px}.objective{top:88px;left:12px}.top{padding:12px}.stats{gap:4px;font-size:10px}.chip{padding:7px 8px}}
+#controls .actions button{min-width:64px;min-height:54px;font-weight:800;touch-action:none}@media(max-width:600px){#faithRunStart{top:245px;left:10px;padding:10px 12px;font-size:9px}#faithRunHud{top:292px;left:10px;max-width:190px}} #nameQuestStart,#faithRunStart,#verseBridgeStart,#wordHopStart,#nextMission{display:none!important}</style>
+</head><body><div id="game"></div>
+<div class="hud"><div class="top"><div class="logo">GENESIS: GARDEN OF EDEN<small>PJDW MINISTRY · 3D BIBLE ADVENTURE</small></div><div class="stats"><span class="chip">DISCOVERIES <b id="stones">0/5</b></span><span class="chip">HEARTS <b id="hearts">♥ ♥ ♥</b></span></div></div><div class="objective" id="objective">MISSION 01 · Explore the Garden of Eden</div><div class="bottom" id="tip">WASD / Arrow keys to move · Space to jump · Drag to look around</div></div>
+<button id="nameQuestStart" style="position:fixed;z-index:8;left:18px;top:355px;border:1px solid #f0d28e;background:linear-gradient(135deg,#f7e2ad,#9b7138);color:#172331;padding:12px 17px;border-radius:24px;font:bold 11px Arial;letter-spacing:.08em;box-shadow:0 5px 22px #0008">✦ JESUS NAME QUEST</button>
+<div id="nameQuestLayer" style="display:none;position:fixed;inset:0;z-index:12;background:#101b2a">
+<canvas id="nameQuestCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+<div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font: bold 12px Arial;color:#fff2d2;text-shadow:0 2px 5px #000"><span id="nqLetters">NAME: _ _ _ _ _</span><span id="nqScore">STARS: 0</span></div>
+<div id="nqMessage" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#102033df;border:1px solid #e7c77e;border-radius:12px;padding:9px 13px;color:#fff1d2;font:12px Arial;text-align:center;max-width:90%;pointer-events:none">Jump into the glowing Scripture blocks to release letters!</div>
+<div style="position:absolute;bottom:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end">
+<div style="display:flex;gap:9px"><button id="nqLeft" style="width:58px;height:54px;border-radius:14px;border:1px solid #f0d28e;background:#14283ddd;color:white;font-size:24px">◀</button><button id="nqRight" style="width:58px;height:54px;border-radius:14px;border:1px solid #f0d28e;background:#14283ddd;color:white;font-size:24px">▶</button></div>
+<div style="display:flex;gap:9px"><button id="nqJump" style="height:54px;padding:0 22px;border-radius:14px;border:1px solid #f0d28e;background:#b58a4b;color:#172331;font-weight:bold">JUMP</button><button id="nqClose" style="height:54px;padding:0 16px;border-radius:14px;border:1px solid #e7c77e;background:#17283b;color:white;font-weight:bold">EXIT</button></div></div>
+</div>
+<button id="faithRunStart" style="position:fixed;z-index:7;left:18px;top:255px;border:1px solid #e8c77e;background:linear-gradient(135deg,#f7df9b,#9a572b);color:#1a2430;padding:12px 17px;border-radius:24px;font:bold 11px Arial;letter-spacing:.09em;box-shadow:0 5px 22px #0008">⚡ RUN OF FAITH · TEMPLE TRAIL</button>
+<div id="faithRunHud" style="display:none;position:fixed;z-index:7;left:18px;top:305px;max-width:235px;padding:12px 14px;border:1px solid #e8c77e;border-radius:12px;background:#101c2beF;color:#fff1d2;font:12px/1.5 Arial;pointer-events:none"><b style="color:#f7d58b;letter-spacing:.1em">THE TEMPLE TRAIL</b><div id="faithRunDistance">DISTANCE · 0 / 100</div><div id="faithRunScore">SCRIPTURE TOKENS · 0</div><div id="faithRunMessage">Change lanes, jump over ruins and gather the words.</div></div>
+<button id="verseBridgeStart" style="position:fixed;z-index:7;left:18px;top:205px;border:1px solid #9dd8df;background:linear-gradient(135deg,#b8e7e8,#4b8995);color:#142a36;padding:11px 16px;border-radius:24px;font:bold 11px Arial">✦ VERSE BRIDGE CHALLENGE</button><div id="verseBridgeHud" style="display:none;position:fixed;z-index:7;left:18px;top:255px;padding:11px 14px;border:1px solid #9dd8df;border-radius:12px;background:#102033ef;color:white;font:12px/1.5 Arial"><b>VERSE BRIDGE</b><div id="verseBridgeProgress">0 / 4 fragments</div><div id="verseBridgeMessage">Collect the verse fragments!</div></div><button id="wordHopStart" style="position:fixed;z-index:7;left:18px;top:155px;border:1px solid #f5d48b;background:linear-gradient(135deg,#f5d48b,#b77d35);color:#172331;padding:11px 16px;border-radius:24px;font:bold 11px Arial;letter-spacing:.08em;box-shadow:0 5px 20px #0007">✦ WORD HOP CHALLENGE</button>
+<div id="wordHopHud" style="display:none;position:fixed;z-index:7;left:18px;top:205px;max-width:220px;padding:11px 14px;border:1px solid #f3d18a;border-radius:12px;background:#102033ef;color:#fff0ce;font:12px/1.5 Arial;pointer-events:none"><b style="color:#f3d18a">BIBLE WORD HOP</b><div id="wordHopProgress">0 / 6 words</div><div id="wordHopMessage">Jump and catch the glowing words!</div></div>
+<div id="navPanel" style="position:fixed;z-index:5;right:14px;top:14px;width:156px;padding:9px;border:1px solid #d8b56f88;border-radius:12px;background:#101b25dd;color:#f4e8d1;font:11px Arial;backdrop-filter:blur(5px);pointer-events:none"><div style="letter-spacing:.15em;color:#e2c27f;font-size:9px">FIELD MAP · NORTH ↑</div><canvas id="radar" width="136" height="112" style="display:block;width:136px;height:112px;margin:5px auto"></canvas><div id="waypointText" style="color:#fff0cf;line-height:1.4">Finding nearest clue…</div></div>
+<div class="controls" id="controls"><div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="actions"><button data-k="jump">⬆</button><button data-k="action">◎</button></div></div>
+<div id="discovery" style="display:none;position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 30px));padding:24px;background:#18283a;border:1px solid #d8b56f;border-radius:16px;box-shadow:0 22px 70px #000c;color:#f5ead4">
+<div style="font:10px Arial;letter-spacing:.2em;color:#d8b56f">BIBLE DISCOVERY · FIELD NOTES</div><h2 id="discoveryTitle" style="color:#f1d59d;font-weight:500"></h2><p id="discoveryText" style="font:14px/1.65 Arial"></p><p id="discoveryVerse" style="font:italic 12px Georgia;color:#d9bc83"></p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="closeDiscovery" style="padding:10px 20px;border:0;border-radius:24px;background:#d8b56f;color:#17202b;font-weight:bold">CONTINUE EXPLORING</button><button id="nextMission" style="display:none;padding:10px 20px;border:1px solid #e8c77e;border-radius:24px;background:#324b45;color:#fff;font-weight:bold">CONTINUE</button></div></div>
+<div class="overlay" id="overlay"><div class="card"><div class="eyebrow">PRAISE JESUS DIVINE WORD MISSION</div><h1>The Garden of Eden</h1><p>Enter a third-person 3D adventure through the Garden of Eden. Explore the ancient garden, find five hidden discoveries and uncover the story of Genesis Chapter 2.</p><p>Move with WASD or arrow keys. Jump with Space. Drag the screen to rotate the camera. On phones, use the on-screen controls.</p><button id="begin">ENTER THE GARDEN</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const host=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4bd);scene.fog=new THREE.Fog(0x9bb4bd,38,150);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f0fa,0x766047,2.0));
+const sun=new THREE.DirectionalLight(0xffdfad,3.1);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const solidCircles=[],solidHills=[];const playerRadius=.48;
+function groundHeight(x,z){return Math.sin(x*.17)*.18+Math.cos(z*.13)*.22+Math.sin((x+z)*.07)*.28;}
+function blocked(x,z){for(const o of solidCircles){if(Math.hypot(x-o.x,z-o.z)<o.r+playerRadius)return true}for(const o of solidHills){const q=((x-o.x)/(o.rx+playerRadius))**2+((z-o.z)/(o.rz+playerRadius))**2;if(q<1)return true}return false;}
+const sand=mat(0xb39469),sandLight=mat(0xc7a77a),stone=mat(0x887e6c),darkStone=mat(0x5f5a52),leaf=mat(0x566c4d),leaf2=mat(0x71805a),wood=mat(0x624a35),cloth=mat(0x526c69),skin=mat(0xa96f4d),leather=mat(0x443b32),gold=mat(0xd8b56f,.55);
+// Procedural high-frequency surface maps add a more grounded, natural material finish.
+function noiseTexture(base, speck, count=9000){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);for(let i=0;i<count;i++){g.globalAlpha=Math.random()*.22;g.fillStyle=speck;const s=Math.random()*3+.4;g.fillRect(Math.random()*512,Math.random()*512,s,s)}g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(8,8);t.colorSpace=THREE.SRGBColorSpace;return t}
+sand.map=noiseTexture('#b39469','#6c5238',16000);sand.roughness=1;sand.needsUpdate=true;
+stone.map=noiseTexture('#887e6c','#403d37',6500);stone.roughness=.96;stone.needsUpdate=true;
+cloth.map=noiseTexture('#526c69','#d0c4a0',2500);cloth.roughness=.98;cloth.needsUpdate=true;
+wood.map=noiseTexture('#624a35','#21170f',5000);wood.roughness=.95;wood.needsUpdate=true;
+const groundGeo=new THREE.PlaneGeometry(240,240,100,100);
+const pos=groundGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);pos.setZ(i,Math.sin(x*.17)*.18+Math.cos(z*.13)*.22+Math.sin((x+z)*.07)*.28)}groundGeo.computeVertexNormals();
+const ground=new THREE.Mesh(groundGeo,sand);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Warm atmospheric sun disc, distant haze and drifting dust motes.
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0xffd99a}));sunDisc.position.set(-42,34,-95);scene.add(sunDisc);
+const dustGeo=new THREE.BufferGeometry(),dustCount=260,dustPos=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*85;dustPos[i*3+1]=1+Math.random()*13;dustPos[i*3+2]=(Math.random()-.5)*95}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf4d9a2,size:.09,transparent:true,opacity:.48}));scene.add(dust);
+function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function rock(x,z,s=1){const o=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),Math.random()>.5?stone:darkStone);o.position.set(x,s*.55,z);o.rotation.set(Math.random(),Math.random(),Math.random());o.scale.set(1,.65,.9);o.castShadow=true;o.receiveShadow=true;scene.add(o);solidCircles.push({x,z,r:s*.88});return o}
+function tree(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);solidCircles.push({x,z,r:.62});const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3,8),wood);trunk.position.y=1.5;trunk.castShadow=true;g.add(trunk);for(let i=0;i<4;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45-i*.13,1),i%2?leaf:leaf2);crown.position.set((Math.random()-.5)*.8,2.8+i*.28,(Math.random()-.5)*.8);crown.scale.set(1,.8,1);crown.castShadow=true;g.add(crown)}}
+function hill(x,z,sx,sy,sz,color){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(color));o.position.set(x,sy*.35,z);o.scale.set(sx,sy,sz);o.receiveShadow=true;scene.add(o);solidHills.push({x,z,rx:sx*.88,rz:sz*.88})}
+// Layered valley ridges
+hill(-35, -15,32,15,26,0x7f8c78);hill(34,-24,37,19,31,0x8d8c78);hill(-30,35,30,12,25,0xa18d6b);hill(38,32,34,14,28,0x9b896c);
+for(let i=0;i<85;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<13&&Math.abs(z)<18)continue;rock(x,z,.35+Math.random()*1.2)}
+for(let i=0;i<34;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<16&&Math.abs(z)<20)continue;tree(x,z)}
+// Ancient fortified settlement ahead
+const city=new THREE.Group();city.position.set(4,0,-43);scene.add(city);
+for(let i=0;i<8;i++){let x=(i%4)*7-12,z=Math.floor(i/4)*7;box(city,x,2.8,z,6,5.6,6,sandLight);box(city,x,5.8,z,6.8,.5,6.8,stone);box(city,x,1.35,z+3.04,1.35,2.7,.2,darkStone);box(city,x-2,6.5,z,1.1,2,1.1,stone)}
+// gate arch suggestion
+box(city,0,2.1,5,7,4.2,1,stone);box(city,0,1.5,5.6,2.8,3,1,darkStone);
+// path stones
+for(let i=0;i<20;i++){let z=25-i*3.2;let p=new THREE.Mesh(new THREE.CylinderGeometry(1.15,.95,.18,7),i%2?sandLight:stone);p.position.set(Math.sin(i*.6)*1.7,.08,z);p.rotation.y=i*.4;p.receiveShadow=true;scene.add(p)}
+// David playable character: detailed stylized realistic 3D humanoid rig
+const david=new THREE.Group();scene.add(david);
+const torso=new THREE.Group();david.add(torso);
+sphere(torso,0,1.48,0,.39,.53,.25,cloth);
+const tunic= new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.9,12),cloth);tunic.position.y=1.12;tunic.castShadow=true;torso.add(tunic);
+sphere(torso,0,2.13,0,.23,.27,.23,skin);
+const hair=sphere(torso,0,2.29,-.015,.25,.23,.24,mat(0x382b22));hair.position.z=-.02;
+const headband= new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,24),gold);headband.position.set(0,2.2,0);headband.rotation.x=Math.PI/2;torso.add(headband);
+// Face framing curls, beard, leather belt, shoulder wrap and stitched tunic details.
+sphere(torso,0,1.98,.19,.16,.22,.13,mat(0x38271f));
+for(let i=0;i<7;i++){const curl=sphere(torso,(i-3)*.065,2.31+(i%2)*.035,.08,.075,.10,.075,mat(0x30251f));curl.rotation.z=(i-3)*.13}
+const belt= new THREE.Mesh(new THREE.TorusGeometry(.36,.045,8,32),wood);belt.position.set(0,1.30,0);belt.rotation.x=Math.PI/2;belt.scale.set(1,.72,1);torso.add(belt);
+const shoulder= new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),mat(0x8b7355));shoulder.position.set(-.29,1.72,.015);shoulder.rotation.z=-.48;torso.add(shoulder);
+for(let i=0;i<4;i++){const seam=box(torso,-.22+i*.14,1.18,.245,.018,.48,.012,mat(0x9a9278));seam.rotation.z=.04}
+const pouch=box(torso,.32,1.18,.12,.2,.24,.17,wood);pouch.rotation.z=-.12;
+const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.38,1.77,0);armR.position.set(.38,1.77,0);torso.add(armL,armR);
+for(const [g,side] of [[armL,-1],[armR,1]]){let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.42,4,8),skin);upper.position.y=-.27;upper.rotation.z=side*.18;upper.castShadow=true;g.add(upper);let hand=sphere(g,0,-.54,0,.12,.13,.12,skin)}
+const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.19,.78,0);legR.position.set(.19,.78,0);torso.add(legL,legR);
+for(const g of [legL,legR]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),leather);leg.position.y=-.28;leg.castShadow=true;g.add(leg);let sandal=box(g,0,-.59,.09,.27,.12,.42,wood)}
+const sling=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,8,24),gold);sling.position.set(.52,1.4,.05);sling.rotation.y=.7;torso.add(sling);
+david.position.set(0,0,18);david.rotation.y=Math.PI;
+
+const discoveries=[
+ {title:"The Garden of Eden",text:"The LORD God planted a garden in Eden and placed the man there. Explore this place where the story of humanity's beginning unfolds.",verse:"Genesis 2:8",kind:"gardenGate",x:0,z:8},
+ {title:"The Tree of Life",text:"The Tree of Life stood among the trees in the middle of the garden. Discover its place in the Genesis account.",verse:"Genesis 2:9",kind:"treeLife",x:-8,z:-2},
+ {title:"The Tree of the Knowledge of Good and Evil",text:"God gave Adam a clear instruction concerning this tree. The passage introduces the choice and its consequence.",verse:"Genesis 2:9, 16–17",kind:"treeKnowledge",x:9,z:-13},
+ {title:"The River of Eden",text:"A river flowed out of Eden to water the garden and then divided into four river branches.",verse:"Genesis 2:10–14",kind:"edenRiver",x:-9,z:-29},
+ {title:"The Work of the Garden",text:"God placed the man in the Garden of Eden to work it and take care of it. This was Adam's responsibility in the garden.",verse:"Genesis 2:15",kind:"gardenScroll",x:8,z:-44}
 ];
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
-function rounded(x,y,w,h,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function tree(x,y,kind){ctx.save();ctx.translate(x,y);ctx.fillStyle='#533a27';ctx.fillRect(-13,-90,26,90);let g=ctx.createRadialGradient(0,-125,8,0,-125,85);g.addColorStop(0,kind===1?'#a4b66a':'#668f58');g.addColorStop(1,kind===1?'#526d43':'#315d43');ctx.fillStyle=g;for(const [a,b,r] of [[0,-150,60],[-42,-122,48],[43,-125,50],[0,-103,48]]){ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill()}if(kind===1){ctx.fillStyle='#e8c77a';for(const [a,b] of [[-28,-135],[22,-160],[5,-105]]){ctx.beginPath();ctx.arc(a,b,7,0,Math.PI*2);ctx.fill()}}else{ctx.fillStyle='#d96e50';for(const [a,b] of [[-28,-139],[27,-146],[4,-112]]){ctx.beginPath();ctx.arc(a,b,7,0,Math.PI*2);ctx.fill()}}ctx.restore()}
+const artifacts=[];
+function createArtifact(d){
+ const g=new THREE.Group();g.position.set(d.x,0,d.z);scene.add(g);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,32),new THREE.MeshBasicMaterial({color:0xf4d58b}));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);
+ if(d.kind==="tablets"){for(let n=0;n<2;n++){const t=box(g,(n-.5)*.5,.85,0,.72,1.2,.2,sandLight);t.rotation.z=n?-.06:.06;for(let j=0;j<4;j++)box(g,(n-.5)*.5,.48+j*.17,.11,.22,.018,.015,gold)}}
+ if(d.kind==="altar"){box(g,0,.55,0,1.4,1.1,1.2,sandLight);box(g,0,1.13,0,1.55,.12,1.35,gold)}
+ if(d.kind==="lamp"){box(g,0,.8,0,.12,1.5,.12,gold);for(let x of [-.65,-.32,.32,.65]){let b=box(g,x*.7,1.05,0,.07,.8,.07,gold);b.rotation.z=-x*.8; sphere(g,x,1.48,0,.15,.1,.15,gold)}}
+ if(d.kind==="table"){box(g,0,.8,0,1.5,.16,.8,wood);for(let x of [-.6,.6])for(let z of [-.27,.27])box(g,x,.38,z,.09,.8,.09,gold);for(let i=0;i<3;i++)sphere(g,-.4+i*.4,.98,0,.18,.1,.18,sandLight)}
+ if(d.kind==="ark"){box(g,0,.65,0,1.5,.85,.85,wood);box(g,0,1.1,0,1.65,.15,.95,gold);for(let x of [-.6,.6])box(g,x,.63,.55,.08,.08,1.8,gold)}
+ if(d.kind==="timber"){box(g,0,.45,0,2.0,.22,.3,wood);for(let i=0;i<5;i++)box(g,-.8+i*.4,.59,0,.035,.05,.34,gold)}
+ if(d.kind==="pitch"){let jar=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,.75,12),mat(0x49372c));jar.position.y=.48;g.add(jar);let lid=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.12,12),gold);lid.position.y=.92;g.add(lid)}
+ if(d.kind==="door"){box(g,0,1,0,1.05,2,.18,wood);for(let i=0;i<4;i++)box(g,-.36+i*.24,1,.11,.025,1.8,gold);sphere(g,.36,1,.18,.07,.07,.07,gold)}
+ if(d.kind==="animals"){for(const x of [-.42,.42]){let body=sphere(g,x,.65,0,.42,.3,.22,x<0?mat(0x8d7962):mat(0xd0b98f));sphere(g,x,.94,.12,.17,.22,.16,x<0?mat(0x8d7962):mat(0xd0b98f));for(const z of [-.12,.12])box(g,x,.28,z,.08,.48,.08,wood)}}
+ if(d.kind==="window"){box(g,0,1.1,0,1.2,.16,.18,wood);box(g,0,.1,0,1.2,.16,.18,wood);box(g,-.52,.6,0,.16,1.1,.18,wood);box(g,.52,.6,0,.16,1.1,.18,wood);box(g,0,.6,0,.08,1.05,.12,gold)}
+
+ if(d.kind==="gardenGate"){box(g,0,.45,0,2.8,.9,.6,stone);box(g,0,1.35,-.05,2.2,.9,.35,sandLight);for(const x of [-1.25,1.25])box(g,x,1.25,0,.28,2.5,.35,stone);box(g,0,2.55,0,3,.28,.55,gold)}
+if(d.kind==="treeLife"||d.kind==="treeKnowledge"){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,2.5,10),wood);trunk.position.y=1.25;trunk.castShadow=true;g.add(trunk);for(let i=0;i<6;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),i%2?leaf:leaf2);crown.position.set(Math.sin(i*2.4)*.55,2.65+(i%3)*.34,Math.cos(i*2.4)*.5);crown.scale.set(1.05,.9,1);crown.castShadow=true;g.add(crown)}for(let i=0;i<8;i++)sphere(g,Math.sin(i*2.4)*.83,2.1+(i%3)*.48,Math.cos(i*2.4)*.78,.12,.14,.12,d.kind==="treeLife"?gold:mat(0xb85b42))}
+if(d.kind==="edenRiver"){const water=new THREE.Mesh(new THREE.BoxGeometry(3.8,.12,2.3),new THREE.MeshStandardMaterial({color:0x579ba0,roughness:.25,metalness:.08,transparent:true,opacity:.9}));water.position.y=.12;g.add(water);for(let i=0;i<5;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(.22+i*.13,.018,6,20),new THREE.MeshBasicMaterial({color:0xc5e8dc}));ripple.rotation.x=Math.PI/2;ripple.position.set(-1.1+i*.55,.2,0);g.add(ripple)}}
+if(d.kind==="gardenScroll"){box(g,0,.38,0,1.35,.12,.85,wood);const scroll=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.9,12),sandLight);scroll.rotation.z=Math.PI/2;scroll.position.y=.9;g.add(scroll);for(let i=0;i<3;i++)box(g,-.32+i*.28,1.05,.02,.025,.3,.025,gold)}
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.38,5.2,12,1,true),new THREE.MeshBasicMaterial({color:0xf4d58b,transparent:true,opacity:.18,depthWrite:false}));beam.position.y=2.65;g.add(beam);const beacon=new THREE.Group();beacon.position.y=5.4;const pin=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshBasicMaterial({color:0xffd879}));beacon.add(pin);g.add(beacon);return {g,d,found:false,ring,beacon};
+}
+discoveries.forEach(d=>artifacts.push(createArtifact(d)));
+let nearbyArtifact=null;
+function examineArtifact(){
+ if(!nearbyArtifact||paused)return;
+ const horizontal=Math.hypot(david.position.x-nearbyArtifact.g.position.x,david.position.z-nearbyArtifact.g.position.z);
+ if(horizontal>6){document.getElementById("tip").textContent="Move closer to the glowing object first.";return}
+ const a=nearbyArtifact;if(a.found)return;a.found=true;collected++;score+=200;
+ document.getElementById("discoveryTitle").textContent=a.d.title;
+ document.getElementById("discoveryText").textContent=a.d.text;
+ document.getElementById("discoveryVerse").textContent="Bible reference: "+a.d.verse;
+ document.getElementById("discovery").style.display="block";paused=true;updateHud();
+ a.ring.material.color.set(0x78b98b);document.getElementById("nextMission").style.display="none";
+}
+
+function beginNoahMission(){
+ missionNoah=true;collected=0;nearbyArtifact=null;
+ for(const a of artifacts){a.found=true;scene.remove(a.g)}
+ // A large timber ark under construction on a mountain-side worksite.
+ const worksite=new THREE.Group();worksite.position.set(0,0,-28);scene.add(worksite);
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(15,3.5,6),mat(0x65442d));hull.position.y=2;hull.castShadow=true;worksite.add(hull);
+ for(let i=0;i<13;i++){const plank=box(worksite,-7+i*1.16,3.9,0,1.08,.22,6.25,wood);plank.rotation.z=(i%2?-.018:.018)}
+ for(let x of [-6.8,6.8]){box(worksite,x,4.5,0,.35,2.4,6.2,wood);for(let z of [-2.6,2.6])box(worksite,x,4.5,z,.35,2.4,.35,gold)}
+ box(worksite,0,5.2,0,3,.25,5.8,wood);
+ // Timber supports, rope coils and worksite crates.
+ for(let i=0;i<8;i++){const beam=box(worksite,-6+i*1.7,.65,4,.22,1.3,.22,wood);beam.rotation.z=-.16}
+ for(let i=0;i<5;i++){const crate=box(worksite,-9+i*4.5,.55,7,1,.9,1,wood);crate.rotation.y=i*.2}
+ const ridge=new THREE.Mesh(new THREE.ConeGeometry(25,13,7),mat(0x777766));ridge.position.set(0,4,-42);ridge.scale.set(1,.8,1);scene.add(ridge);
+ david.position.set(0,0,18);
+ const arkClues=[
+ {title:"Cypress Timber",text:"The Genesis account says Noah was instructed to build the ark from gopher wood (the exact tree or timber is uncertain). Find the timber pieces and place them in the marked building area.",verse:"Genesis 6:14",kind:"timber",x:-9,z:9},
+ {title:"The Ark’s Waterproofing",text:"Noah was told to cover the ark inside and outside with pitch. Discover the sealed jar and learn why waterproofing mattered for the vessel.",verse:"Genesis 6:14",kind:"pitch",x:9,z:7},
+ {title:"The Great Door",text:"The ark had one door, and after Noah and his family entered, the Lord shut them in. Find the door fitting to complete this part of the model.",verse:"Genesis 6:16; 7:16",kind:"door",x:-11,z:-7},
+ {title:"Animals Enter in Pairs",text:"Genesis describes animals coming to Noah, with distinctions between clean and unclean animals and additional instructions for clean animals and birds. Match the animal-pair clue.",verse:"Genesis 6:19–20; 7:2–3",kind:"animals",x:10,z:-13},
+ {title:"The Window and the Flood",text:"The ark was given an opening near the top. Later, Noah sent out a raven and then a dove to learn whether the waters had receded.",verse:"Genesis 6:16; 8:6–12",kind:"window",x:0,z:-24}
+ ];
+ for(const d of arkClues)artifacts.push(createArtifact(d));
+ document.getElementById("discovery").style.display="none";document.getElementById("nextMission").style.display="none";
+ document.getElementById("tip").textContent="NOAH'S ARK · Explore the building site and recover five missing pieces";
+ document.getElementById("begin").textContent="ENTER THE ARK WORKSITE";
+ document.querySelector(".card .eyebrow").textContent="GENESIS · CHAPTER 2";
+ document.querySelector(".card h1").textContent="Noah’s Ark: The Missing Pieces";
+ document.querySelector(".card p").textContent="Explore the ancient worksite, recover five clues and complete the Ark. Each discovery reveals a detail from Genesis.";
+ document.getElementById("overlay").style.display="grid";paused=false;updateHud();
+}
+function drawRadar(){
+ const c=document.getElementById('radar'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#263846';ctx.fillRect(0,0,c.width,c.height);
+ ctx.strokeStyle='#8c9a9a';ctx.globalAlpha=.45;for(let x=8;x<136;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,112);ctx.stroke()}for(let y=8;y<112;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(136,y);ctx.stroke()}ctx.globalAlpha=1;
+ const px=(david.position.x+24)/48*136,py=(david.position.z+58)/90*112;
+ for(const a of artifacts){if(a.found)continue;const ax=(a.d.x+24)/48*136,ay=(a.d.z+58)/90*112;ctx.fillStyle='#f4cf70';ctx.beginPath();ctx.arc(ax,ay,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0bd';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ax,ay,8,0,Math.PI*2);ctx.stroke()}
+ ctx.fillStyle='#8fe0d0';ctx.save();ctx.translate(px,py);ctx.rotate(david.rotation.y);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+ let nearest=null,dist=1e9;for(const a of artifacts){if(a.found)continue;const d=david.position.distanceTo(a.g.position);if(d<dist){dist=d;nearest=a}}
+ document.getElementById('waypointText').textContent=nearest?('NEXT: '+nearest.d.title+' · '+Math.round(dist)+'m'):'All clues discovered · Mission complete';
+}
+
+const hopWords=[{word:"FAITH",verse:"Hebrews 11:1",x:-5,z:13},{word:"HOPE",verse:"Romans 15:13",x:4,z:7},{word:"LOVE",verse:"1 Corinthians 13:13",x:-5,z:-1},{word:"PEACE",verse:"John 14:27",x:5,z:-9},{word:"TRUTH",verse:"John 8:32",x:-4,z:-17},{word:"LIGHT",verse:"Matthew 5:14",x:4,z:-25}];
+let hopActive=false,hopCaught=0,hopPickups=[];
+function makeWordSprite(word){
+ const c=document.createElement('canvas');c.width=512;c.height=180;const ctx=c.getContext('2d');ctx.clearRect(0,0,512,180);ctx.shadowColor='#ffd66e';ctx.shadowBlur=28;ctx.fillStyle='#182b3d';ctx.strokeStyle='#f6d78e';ctx.lineWidth=9;ctx.beginPath();ctx.roundRect(20,20,472,140,42);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#fff1c8';ctx.font='bold 66px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(word,256,91);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(3,1.05,1);return sprite;
+}
+function startWordHop(){
+ if(!started){document.getElementById('tip').textContent='Press PLAY first, then start Word Hop!';return}
+ if(missionNoah){document.getElementById('tip').textContent='Word Hop is available in David’s valley.';return}
+ hopPickups.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});hopPickups=[];hopCaught=0;hopActive=true;paused=false;
+ hopWords.forEach((w,i)=>{const sprite=makeWordSprite(w.word);sprite.position.set(w.x,2.05,w.z);scene.add(sprite);const glow=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,8,24),new THREE.MeshBasicMaterial({color:0xffd46d}));glow.rotation.x=Math.PI/2;glow.position.set(w.x,.1,w.z);scene.add(glow);hopPickups.push({sprite,glow,data:w,caught:false,baseY:2.05,phase:i*.8})});
+ document.getElementById('wordHopHud').style.display='block';document.getElementById('wordHopProgress').textContent='0 / 6 words';document.getElementById('wordHopMessage').textContent='Jump with SPACE / ⬆ and catch the glowing words!';document.getElementById('wordHopStart').textContent='↻ RESTART WORD HOP';document.getElementById('tip').textContent='WORD HOP: Jump up and catch the glowing Bible words!';
+}
+function updateWordHop(dt,t){
+ if(!hopActive)return;
+ for(const p of hopPickups){if(p.caught)continue;p.sprite.position.y=p.baseY+Math.sin(t*.002+p.phase)*.16;
+ const d=Math.hypot(david.position.x-p.data.x,david.position.z-p.data.z);
+ if(d<1.8&&david.position.y>.42){p.caught=true;scene.remove(p.sprite);scene.remove(p.glow);hopCaught++;score+=50;document.getElementById('wordHopProgress').textContent=hopCaught+' / 6 words';document.getElementById('wordHopMessage').textContent='+'+p.data.word+' · '+p.data.verse;
+ if(hopCaught===6){hopActive=false;document.getElementById('wordHopMessage').textContent='✦ WON! You caught every Bible word. +300 points';document.getElementById('tip').textContent='WORD HOP COMPLETE! Tap restart to play again.'}
+ }
+ }
+}
+document.getElementById('wordHopStart').addEventListener('click',startWordHop);
+
+
+const bridgeFragments=[{word:"YOUR",x:-8,z:18},{word:"WORD",x:7,z:9},{word:"IS A LAMP",x:-7,z:-4},{word:"TO MY PATH",x:7,z:-18}];
+let bridgeActive=false,bridgeCount=0,bridgeItems=[];
+function startVerseBridge(){
+ if(!started){document.getElementById('tip').textContent='Enter the valley first!';return}
+ if(missionNoah){document.getElementById('tip').textContent='This challenge is in David’s valley.';return}
+ bridgeItems.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});bridgeItems=[];bridgeCount=0;bridgeActive=true;hopActive=false;hopPickups.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});hopPickups=[];paused=false;
+ bridgeFragments.forEach((w,i)=>{const sprite=makeWordSprite(w.word);sprite.position.set(w.x,2.3,w.z);scene.add(sprite);const glow=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,8,24),new THREE.MeshBasicMaterial({color:0x8ee4eb}));glow.rotation.x=Math.PI/2;glow.position.set(w.x,.1,w.z);scene.add(glow);bridgeItems.push({sprite,glow,data:w,caught:false,phase:i*.8})});
+ document.getElementById('verseBridgeHud').style.display='block';document.getElementById('verseBridgeProgress').textContent='0 / 4 fragments';document.getElementById('verseBridgeMessage').textContent='Jump and collect the words from Psalm 119:105!';document.getElementById('tip').textContent='VERSE BRIDGE · Catch all four glowing fragments.';
+}
+function updateVerseBridge(t){
+ if(!bridgeActive)return;
+ for(const p of bridgeItems){if(p.caught)continue;p.sprite.position.y=2.3+Math.sin(t*.002+p.phase)*.15;const d=Math.hypot(david.position.x-p.data.x,david.position.z-p.data.z);
+ if(d<1.9&&david.position.y>.42){p.caught=true;scene.remove(p.sprite);scene.remove(p.glow);bridgeCount++;score+=75;document.getElementById('verseBridgeProgress').textContent=bridgeCount+' / 4 fragments';document.getElementById('verseBridgeMessage').textContent=p.data.word+' · Psalm 119:105';if(bridgeCount===4){bridgeActive=false;document.getElementById('verseBridgeMessage').textContent='✦ COMPLETE! “Your word is a lamp to my feet and a light to my path.” +300 points';document.getElementById('tip').textContent='VERSE COMPLETE! Psalm 119:105 assembled.'}}
+ }
+}
+document.getElementById('verseBridgeStart').addEventListener('click',startVerseBridge);
+
+
+let faithRunActive=false,faithRunDistance=0,faithRunTokens=0,faithRunSpeed=10,faithRunObstacles=[],faithRunPickups=[],faithRunLastLane=1,faithRunBirds=[];
+const faithRunLanes=[-4,0,4];
+function buildFaithRun(){
+ faithRunObstacles.forEach(o=>scene.remove(o.group));faithRunPickups.forEach(o=>scene.remove(o.group));faithRunObstacles=[];faithRunPickups=[];faithRunBirds=[];
+ // A long processional route with layered sandstone paving, monumental pillars and warm torchlight.
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,1000),new THREE.MeshStandardMaterial({color:0x9b7650,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-480);floor.receiveShadow=true;scene.add(floor);faithRunObstacles.push({group:floor,decor:true});
+ for(let i=0;i<125;i++){const z=18-i*7.8;for(const x of [-7.3,7.3]){const pillar=new THREE.Group();pillar.position.set(x,0,z);const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,.5,1.35),mat(0x9b7956));base.position.y=.25;pillar.add(base);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,4.5,12),mat(0xc4a47b));shaft.position.y=2.7;shaft.castShadow=true;pillar.add(shaft);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.25,.45,1.25),mat(0xd1b58b));cap.position.y=5.1;pillar.add(cap);scene.add(pillar);faithRunObstacles.push({group:pillar,decor:true})}}
+ const patterns=Array.from({length:78},(_,i)=>[0,1,2,0,2,1,0,2,1,0,1,2][i%12]);
+ patterns.forEach((lane,i)=>{const z=-9-i*11.5;const g=new THREE.Group();g.position.set(faithRunLanes[lane],0,z);const block=new THREE.Mesh(new THREE.BoxGeometry(2.15,1.35,1.1),mat(i%2?0x72513d:0x8b6546));block.position.y=.68;block.castShadow=true;block.receiveShadow=true;g.add(block);const trim=new THREE.Mesh(new THREE.BoxGeometry(2.2,.12,1.16),gold);trim.position.y=1.34;g.add(trim);scene.add(g);faithRunObstacles.push({group:g,lane,z,hit:false})});
+ const words=["FAITH","COURAGE","TRUST","WISDOM","LIGHT","HOPE","STRENGTH","PEACE","GRACE","MERCY","JOY","TRUTH","PRAYER","PATIENCE","KINDNESS","JOY","PRAISE","GLORY","MERCY","LOVE"];
+ words.forEach((w,i)=>{const z=-22-i*18,lane=i%3;const g=new THREE.Group();g.position.set(faithRunLanes[lane],1.65,z);const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:0xf5cf75,emissive:0x8b5b16,emissiveIntensity:.8,metalness:.55,roughness:.25}));orb.castShadow=true;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.045,8,24),gold);ring.rotation.x=Math.PI/2;g.add(ring);const label=makeWordSprite(w);label.position.y=1.05;label.scale.set(2.2,.72,1);g.add(label);scene.add(g);faithRunPickups.push({group:g,lane,z,word:w,taken:false})});
+
+ // Monumental inner sanctuary beyond the first gate: layered arches, side walls and torch alcoves.
+ for(let j=0;j<7;j++){const z=-118-j*24;const arch=new THREE.Group();arch.position.set(0,0,z);
+ for(const x of [-5.1,5.1]){const col=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,7,14),mat(0xd5b98e));col.position.set(x,3.5,0);col.castShadow=true;arch.add(col);const foot=new THREE.Mesh(new THREE.BoxGeometry(1.4,.55,1.4),mat(0x927454));foot.position.set(x,.28,0);arch.add(foot);const cap=new THREE.Mesh(new THREE.BoxGeometry(1.45,.5,1.45),mat(0xe0c89d));cap.position.set(x,7,0);arch.add(cap)}
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(11,1.15,1.4),mat(0xd0b58a));lintel.position.y=7.4;lintel.castShadow=true;arch.add(lintel);
+ const inset=new THREE.Mesh(new THREE.BoxGeometry(7.8,5.6,.25),new THREE.MeshStandardMaterial({color:0x392d2a,roughness:1}));inset.position.set(0,3.5,-.5);arch.add(inset);
+ for(const x of [-6.2,6.2]){const torch=new THREE.Group();torch.position.set(x,2.8,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,1.2,8),mat(0x60412b));stem.position.y=-.2;torch.add(stem);const flame=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshBasicMaterial({color:0xffb347}));flame.scale.set(.7,1.7,.7);flame.position.y=.55;torch.add(flame);arch.add(torch)}
+ scene.add(arch);faithRunObstacles.push({group:arch,decor:true})}
+ // Birds circle high above the mountain road; their wings flap continuously.
+ for(let i=0;i<6;i++){const bird=new THREE.Group();bird.position.set(-12+i*4.8,11+(i%3)*1.8,-28-i*27);const body=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),new THREE.MeshStandardMaterial({color:0x242b31,roughness:.8}));body.scale.set(1.5,.65,.7);bird.add(body);const wingMat=new THREE.MeshStandardMaterial({color:0x303943,side:THREE.DoubleSide});for(const side of [-1,1]){const wing=new THREE.Mesh(new THREE.BufferGeometry(),wingMat);const verts=new Float32Array([0,0,0,side*1.15,.15,0,side*.9,-.05,.15]);wing.geometry.setAttribute('position',new THREE.BufferAttribute(verts,3));wing.geometry.computeVertexNormals();wing.name='birdWing'+side;bird.add(wing)}scene.add(bird);faithRunBirds.push({bird,phase:i*.9,baseY:bird.position.y})}
+ const gate=new THREE.Group();gate.position.set(0,0,-108);const left=new THREE.Mesh(new THREE.BoxGeometry(1.3,8,1.4),mat(0xc5a77c));left.position.set(-4,4,0);gate.add(left);const right=left.clone();right.position.x=4;gate.add(right);const top=new THREE.Mesh(new THREE.BoxGeometry(9,1.4,1.5),mat(0xe1c69a));top.position.y=8;gate.add(top);const sun=new THREE.Mesh(new THREE.TorusGeometry(1.7,.18,12,48),new THREE.MeshBasicMaterial({color:0xffdf91}));sun.position.set(0,5.5,.2);gate.add(sun);scene.add(gate);faithRunObstacles.push({group:gate,decor:true});
+}
+function startFaithRun(){
+ if(!started){document.getElementById('tip').textContent='Press PLAY first, then begin the Temple Trail.';return}
+ if(missionNoah){document.getElementById('tip').textContent='Return to David’s valley to enter the Temple Trail.';return}
+ hopActive=false;bridgeActive=false;hopPickups.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});bridgeItems.forEach(p=>{scene.remove(p.sprite);scene.remove(p.glow)});hopPickups=[];bridgeItems=[];
+ buildFaithRun();faithRunActive=true;faithRunDistance=0;faithRunTokens=0;faithRunLastLane=1;faithRunSpeed=10;paused=false;david.position.set(0,groundHeight(0,18),18);david.rotation.y=Math.PI;velocityY=0;onGround=true;yaw=0;
+ document.getElementById('faithRunHud').style.display='block';document.getElementById('faithRunDistance').textContent='DISTANCE · 0 / 100';document.getElementById('faithRunScore').textContent='SCRIPTURE TOKENS · 0';document.getElementById('faithRunMessage').textContent='← → change lanes · SPACE jump';document.getElementById('faithRunStart').textContent='↻ RESTART TEMPLE TRAIL';document.getElementById('tip').textContent='TEMPLE TRAIL: dodge the broken pillars and collect scripture tokens!';
+}
+function updateFaithRun(dt){
+ if(!faithRunActive)return;
+ for(const b of faithRunBirds){b.bird.position.y=b.baseY+Math.sin(t*.0018+b.phase)*.35;b.bird.position.x+=Math.sin(t*.0007+b.phase)*.004;for(const wing of b.bird.children){if(wing.name.startsWith('birdWing'))wing.rotation.z=Math.sin(t*.012+b.phase)*(wing.name==='birdWing1'?.55:-.55)}}
+ faithRunDistance+=faithRunSpeed*dt;if((keys.Space||keys.jump)&&onGround){velocityY=8;onGround=false}velocityY-=20*dt;david.position.y+=velocityY*dt;const runFloor=groundHeight(david.position.x,18-faithRunDistance);if(david.position.y<=runFloor){david.position.y=runFloor;velocityY=0;onGround=true}david.position.z=18-faithRunDistance;david.position.x=THREE.MathUtils.damp(david.position.x,faithRunLanes[faithRunLastLane],12,dt);walk+=dt*15;legL.rotation.x=Math.sin(walk)*.75;legR.rotation.x=-Math.sin(walk)*.75;armL.rotation.x=-Math.sin(walk)*.55;armR.rotation.x=Math.sin(walk)*.55;david.rotation.y=Math.PI;
+ for(const o of faithRunObstacles){if(o.decor)continue;const dz=Math.abs(david.position.z-o.z);if(!o.hit&&dz<.85&&Math.abs(david.position.x-faithRunLanes[o.lane])<1.2&&david.position.y<.95){o.hit=true;score=Math.max(0,score-25);document.getElementById('faithRunMessage').textContent='Stone impact! -25 points. Keep running and change lanes!';document.getElementById('tip').textContent='Keep moving! Dodge the next obstacle.'}}
+ for(const p of faithRunPickups){if(p.taken)continue;p.group.rotation.y+=dt*1.2;if(Math.abs(david.position.z-p.z)<1.15&&Math.abs(david.position.x-faithRunLanes[p.lane])<1.4){p.taken=true;scene.remove(p.group);faithRunTokens++;score+=40;document.getElementById('faithRunScore').textContent='SCRIPTURE TOKENS · '+faithRunTokens;document.getElementById('faithRunMessage').textContent='✦ '+p.word+' collected!';}}
+ document.getElementById('faithRunDistance').textContent='DISTANCE · '+Math.floor(faithRunDistance)+' m';
+ if(faithRunDistance>100&&Math.floor(faithRunDistance)%100===0){document.getElementById('faithRunMessage').textContent='Temple route milestone · '+Math.floor(faithRunDistance)+' metres. Keep going!'}
+}
+function faithRunLane(dir){if(!faithRunActive)return;faithRunLastLane=THREE.MathUtils.clamp(faithRunLastLane+dir,0,2)}
+document.getElementById('faithRunStart').addEventListener('click',startFaithRun);document.querySelectorAll('#controls [data-k="left"],#controls [data-k="right"]').forEach(b=>b.addEventListener('pointerdown',e=>{if(!faithRunActive)return;e.preventDefault();faithRunLane(b.dataset.k==='left'?-1:1)}));
+document.addEventListener('keydown',e=>{if(faithRunActive&&(e.code==='ArrowLeft'||e.code==='KeyA'))faithRunLane(-1);if(faithRunActive&&(e.code==='ArrowRight'||e.code==='KeyD'))faithRunLane(1)});
+
+function checkNearby(){
+ nearbyArtifact=null;let best=1e9;
+ for(const a of artifacts){if(a.found)continue;const dx=david.position.x-a.g.position.x,dz=david.position.z-a.g.position.z;const d=Math.hypot(dx,dz);if(d<best){best=d;nearbyArtifact=a}}
+ const tip=document.getElementById("tip"),action=document.querySelector('[data-k="action"]');
+ if(nearbyArtifact){
+  const d=Math.round(best*3);
+  document.getElementById("waypointText").textContent="NEXT CLUE · "+nearbyArtifact.d.title+" · "+d+"m";
+  tip.textContent=best<6?"YOU FOUND IT! Press E or tap EXAMINE to collect: "+nearbyArtifact.d.title:"Follow the gold marker · "+nearbyArtifact.d.title+" · "+d+"m away";
+  action.textContent=best<6?"EXAMINE":"◎";
+  action.style.background=best<6?"#d8b56f":"";
+  action.style.color=best<6?"#14202b":"";
+ }else{
+  tip.textContent="All discoveries collected · Mission complete";
+  action.textContent="◎";
+ }
+ drawRadar();
+}
+const enemyMat=mat(0x794b3d),enemyCloth=mat(0x6c5143);
+function soldier(x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);sphere(g,0,1.95,0,.23,.26,.22,skin);sphere(g,0,2.1,-.02,.25,.15,.24,enemyMat);let body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.95,10),enemyCloth);body.position.y=1.25;body.castShadow=true;g.add(body);box(g,.33,1.45,0,.12,.75,.12,skin);let shield=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,12),mat(0x947447));shield.rotation.z=Math.PI/2;shield.position.set(.48,1.2,.2);g.add(shield);return g}
+const soldiers=[soldier(-9,-10),soldier(10,-19),soldier(-13,-32)];
+// distant giant silhouette at end of valley
+const giant=new THREE.Group();giant.position.set(0,0,-55);scene.add(giant);sphere(giant,0,2.9,0,.55,.6,.5,skin);let gb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.9,2.5,12),mat(0x725144));gb.position.y=1.45;gb.castShadow=true;giant.add(gb);box(giant,0,2.35,.05,1.5,.3,.9,mat(0x92724e));for(let x of [-.42,.42]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.9,4,8),leather);l.position.set(x,.15,0);giant.add(l)}
+// camera and input
+const keys={};let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,hearts=3,collected=0,started=false,paused=false,velocityY=0,onGround=true,walk=0,score=0;
+let missionNoah=false;function updateHud(){document.getElementById('stones').textContent=collected+'/5';document.getElementById('hearts').textContent='♥ '.repeat(hearts)+'♡ '.repeat(3-hearts);document.getElementById('objective').textContent=missionNoah?(collected<5?'MISSION 02 · Rebuild Noah’s Ark':'MISSION 02 · Ark clues complete'):(collected<5?'MISSION 01 · Discover Biblical artifacts':'MISSION 01 · Expedition complete')}
+addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('keydown',e=>{if(e.code==='KeyE')examineArtifact()});
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+function moveCharacter(dt){
+ let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ let dir=new THREE.Vector3(side,0,-forward);
+ if(dir.lengthSq()>0){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const nx=THREE.MathUtils.clamp(david.position.x+dir.x*dt*6,-23,23),nz=THREE.MathUtils.clamp(david.position.z+dir.z*dt*6,-57,31);
+ // Axis-separated collision lets the player slide along rocks and tree trunks instead of passing through them.
+ if(!blocked(nx,david.position.z))david.position.x=nx;if(!blocked(david.position.x,nz))david.position.z=nz;
+ david.rotation.y=Math.atan2(dir.x,dir.z);walk+=dt*9;legL.rotation.x=Math.sin(walk)*.42;legR.rotation.x=-Math.sin(walk)*.42;armL.rotation.x=-Math.sin(walk)*.28;armR.rotation.x=Math.sin(walk)*.28;
+ }else{legL.rotation.x*=.8;legR.rotation.x*=.8;armL.rotation.x*=.8;armR.rotation.x*=.8}
+ if((keys.Space||keys.jump)&&onGround){velocityY=7.2;onGround=false}
+ velocityY-=19*dt;david.position.y+=velocityY*dt;const floor=groundHeight(david.position.x,david.position.z);
+ if(david.position.y<=floor){david.position.y=floor;velocityY=0;onGround=true}
+}
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started&&!paused){if(faithRunActive){updateFaithRun(dt)}else{moveCharacter(dt);updateWordHop(dt,t);updateVerseBridge(t);}const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){let y=dp.getY(i)+dt*(.12+(i%5)*.025);dp.setY(i,y>15?1:y)}dp.needsUpdate=true;dust.rotation.y+=dt*.008;for(const a of artifacts){if(!a.found){a.beacon.rotation.y=0}}if(!faithRunActive)checkNearby();
+for(const s of soldiers){if(faithRunActive)continue;s.rotation.y=Math.sin(t*.0005+s.position.x)*.08;if(david.position.distanceTo(s.position)<1.45){hearts--;s.position.x=30;updateHud();if(hearts<=0){paused=true;document.getElementById('overlay').style.display='grid';document.querySelector('.card').innerHTML='<div class="eyebrow">MISSION RESTART</div><h1>Gather your courage</h1><p>You were stopped on the journey. Try the valley again.</p><button id="again">RESTART MISSION</button>';document.getElementById('again').onclick=()=>location.reload()}}}
+}
+let target=new THREE.Vector3(david.position.x,1.3,david.position.z);let offset=new THREE.Vector3(Math.sin(yaw)*9,4.1+pitch*4,Math.cos(yaw)*9);let desired=target.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target);renderer.render(scene,camera)}
+const clock=new THREE.Clock();function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+document.getElementById('begin').onclick=()=>{started=true;paused=false;document.getElementById('overlay').style.display='none';document.getElementById('tip').textContent=missionNoah?'Explore the Ark worksite · Find five missing pieces':'Explore the Biblical site · Find clues and examine artifacts';};document.getElementById('closeDiscovery').onclick=()=>{document.getElementById('discovery').style.display='none';paused=false};document.getElementById("nextMission").onclick=beginNoahMission;document.querySelector('[data-k=action]').addEventListener('pointerdown',e=>{e.preventDefault();examineArtifact()});document.querySelector('[data-k=action]').addEventListener('click',e=>{e.preventDefault();examineArtifact()});updateHud();requestAnimationFrame(animate);
+</script><script>
+(()=>{
+const layer=document.getElementById('nameQuestLayer'),canvas=document.getElementById('nameQuestCanvas'),ctx=canvas.getContext('2d');
+let active=false,raf=0,last=0,camera=0,score=0,stars=0,letters=[],blocks=[],platforms=[],keys={},player={x:90,y:0,vx:0,vy:0,w:34,h:52,ground:false},world=0,complete=false;
+const target="JESUS";
+function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+function reset(){camera=0;score=0;letters=[];complete=false;player={x:90,y:innerHeight-180,vx:0,vy:0,w:34,h:52,ground:false};world=innerWidth+500;
+platforms=[{x:0,y:innerHeight-95,w:world,h:100}];
+for(let i=0;i<11;i++){const x=310+i*245;platforms.push({x,y:innerHeight-190-(i%3)*34,w:125,h:18})}
+blocks=Array.from({length:5},(_,i)=>({x:350+i*490,y:innerHeight-245-(i%2)*20,w:48,h:44,hit:false,letter:target[i]}));
+}
+function start(){reset();active=true;layer.style.display='block';document.getElementById('nqMessage').textContent='Jump and strike the golden blocks from underneath! Collect J · E · S · U · S';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function close(){active=false;layer.style.display='none';cancelAnimationFrame(raf)}
+function pressJump(){if(player.ground){player.vy=-690;player.ground=false}}
+function keydown(e){if(!active)return;if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'||e.code==='ArrowUp')pressJump()}
+function keyup(e){keys[e.code]=false}
+addEventListener('keydown',keydown);addEventListener('keyup',keyup);
+function bind(id,fn){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();fn()})}
+bind('nqLeft',()=>keys.ArrowLeft=true);bind('nqRight',()=>keys.ArrowRight=true);bind('nqJump',pressJump);
+['nqLeft','nqRight'].forEach(id=>{const b=document.getElementById(id);b.addEventListener('pointerup',()=>{keys[id==='nqLeft'?'ArrowLeft':'ArrowRight']=false});b.addEventListener('pointerleave',()=>{keys[id==='nqLeft'?'ArrowLeft':'ArrowRight']=false})});
+document.getElementById('nqClose').addEventListener('click',close);
+function round(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function draw(){
-ctx.clearRect(0,0,W,H);
-const gy=groundY();
-let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#718f91');sky.addColorStop(.36,'#c4c5a2');sky.addColorStop(.72,'#d8bd88');sky.addColorStop(1,'#435d43');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-// distant layered hills
-for(let layer=0;layer<3;layer++){ctx.beginPath();let base=H*(.56+layer*.055);ctx.moveTo(0,H);ctx.lineTo(0,base);for(let x=0;x<=W+30;x+=30){let wx=x+cam*(.12+layer*.12);let y=base-Math.sin(wx*.004+layer*1.8)*28-Math.sin(wx*.011)*13;ctx.lineTo(x,y)}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=['#617c70','#536f58','#405d49'][layer];ctx.fill()}
-// warm sunlight and atmospheric shafts
-let glow=ctx.createRadialGradient(W*.73,H*.22,5,W*.73,H*.22,H*.55);glow.addColorStop(0,'#fff0bd66');glow.addColorStop(1,'#fff0bd00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-// distant stone garden gate, framed in the distance
-function arch(x,y,scale){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#857b67';ctx.fillRect(-62,-112,22,112);ctx.fillRect(40,-112,22,112);ctx.fillStyle='#a99a7c';ctx.beginPath();ctx.arc(0,-112,62,Math.PI,0);ctx.lineTo(62,-92);ctx.lineTo(-62,-92);ctx.closePath();ctx.fill();ctx.fillStyle='#45584a';ctx.fillRect(-38,-93,76,93);ctx.restore()}
-arch(W*.77-cam*.18,gy,1.15);
-// layered garden trees and foliage
-function canopy(x,y,r,col){ctx.fillStyle=col;for(const [dx,dy,rr] of [[0,0,r],[-r*.65,8,r*.66],[r*.63,4,r*.7],[-r*.2,-r*.58,r*.7],[r*.48,-r*.48,r*.56]]){ctx.beginPath();ctx.arc(x+dx,y+dy,rr,0,Math.PI*2);ctx.fill()}}
-for(let i=0;i<15;i++){let wx=i*205+70,sx=wx-cam*.42;if(sx<-150||sx>W+150)continue;ctx.fillStyle='#493e2e';ctx.fillRect(sx-8,gy-128,16,128);canopy(sx,gy-150,48+i%3*8,['#466b4b','#53784f','#3e6548'][i%3])}
-// Garden path with perspective
-ctx.fillStyle='#6c624d';ctx.beginPath();ctx.moveTo(W*.38,gy);ctx.lineTo(W*.62,gy);ctx.lineTo(W*.95,H);ctx.lineTo(W*.05,H);ctx.closePath();ctx.fill();
-ctx.fillStyle='#b49a70';ctx.beginPath();ctx.moveTo(W*.455,gy);ctx.lineTo(W*.545,gy);ctx.lineTo(W*.76,H);ctx.lineTo(W*.24,H);ctx.closePath();ctx.fill();
-for(let i=0;i<12;i++){let y=gy+12+i*24,ww=8+i*5;ctx.fillStyle='#8f7d5d';ctx.beginPath();ctx.ellipse(W/2,y,ww,3+i*.4,0,0,Math.PI*2);ctx.fill()}
-// lush grass, ferns and flowers along the path
-for(let i=0;i<95;i++){let wx=(i*97)%worldW,sx=wx-cam;if(sx<0||sx>W)continue;let y=gy+8+(i%5)*8;ctx.strokeStyle=i%3?'#91a36a':'#c4a66d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,y);ctx.quadraticCurveTo(sx-7,y-12,sx-9,y-19);ctx.moveTo(sx,y);ctx.quadraticCurveTo(sx+8,y-10,sx+10,y-16);ctx.stroke()}
-// focal trees
-tree(520-cam,gy,1);tree(1110-cam,gy,2);
-// river with banks and highlights
-let rx=1740-cam;ctx.fillStyle='#536f58';ctx.beginPath();ctx.moveTo(rx-92,gy);ctx.quadraticCurveTo(rx-32,gy+40,rx+78,H);ctx.lineTo(rx+210,H);ctx.quadraticCurveTo(rx+72,gy+34,rx+52,gy);ctx.fill();let water=ctx.createLinearGradient(rx,gy,rx+100,H);water.addColorStop(0,'#8fc0b7');water.addColorStop(1,'#487f83');ctx.fillStyle=water;ctx.beginPath();ctx.moveTo(rx-35,gy);ctx.quadraticCurveTo(rx+25,gy+40,rx+125,H);ctx.lineTo(rx+175,H);ctx.quadraticCurveTo(rx+72,gy+35,rx+48,gy);ctx.fill();
-// foreground stones, moss and small ruins to add scale
-for(let i=0;i<22;i++){let wx=i*143+35,sx=wx-cam;if(sx< -40||sx>W+40)continue;ctx.fillStyle=i%2?'#716d5b':'#89816b';ctx.beginPath();ctx.ellipse(sx,gy+8,13+i%4*4,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#617c50';ctx.beginPath();ctx.ellipse(sx-4,gy+2,9,3,-.3,0,Math.PI*2);ctx.fill()}
-// discovered-object markers are elegant floating gold sigils
-objects.forEach((o,i)=>{if(done.has(i))return;let x=o.x-cam;if(x<-100||x>W+100)return;let pulse=1+Math.sin(performance.now()/350+i)*.12;ctx.save();ctx.translate(x,gy-132);ctx.scale(pulse,pulse);ctx.shadowColor='#f6d68c';ctx.shadowBlur=22;ctx.strokeStyle='#f5d99b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f4d48c';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff3d4';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('DISCOVER',0,-25);ctx.restore()});
-drawPlayer(player.x-cam,player.y);
-ctx.fillStyle='#f6e8c9';ctx.font='12px Georgia';ctx.textAlign='center';ctx.fillText('Explore the Garden · Approach a golden marker to discover its story',W/2,H-95);
+ const w=innerWidth,h=innerHeight;
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#182c48');sky.addColorStop(.62,'#d18b59');sky.addColorStop(1,'#f0c17c');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // layered distant mountains
+ for(let layerNo=0;layerNo<3;layerNo++){ctx.fillStyle=['#35475b','#65566a','#9a705e'][layerNo];ctx.beginPath();ctx.moveTo(0,h-95);for(let x=0;x<=w+60;x+=60){const y=h-180-layerNo*42-Math.sin((x+camera*.12)*.009+layerNo)*48-Math.cos(x*.017)*22;ctx.lineTo(x,y)}ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill()}
+ // warm sun and atmospheric rays
+ const sun=ctx.createRadialGradient(w*.78,h*.25,8,w*.78,h*.25,170);sun.addColorStop(0,'#fff2c6aa');sun.addColorStop(1,'#ffd28a00');ctx.fillStyle=sun;ctx.fillRect(w*.5,0,w*.5,h*.6);
+ // ground
+ ctx.fillStyle='#594333';ctx.fillRect(0,h-95,w,95);ctx.fillStyle='#b58a57';ctx.fillRect(0,h-95,w,9);
+ for(let x=-(camera%80);x<w;x+=80){ctx.fillStyle='#826044';ctx.fillRect(x,h-78,48,4);ctx.fillStyle='#d4ad77';ctx.fillRect(x+12,h-56,24,3)}
+ // distant columns
+ for(let x=-(camera*.4%230);x<w+100;x+=230){ctx.fillStyle='#c6a77c';ctx.fillRect(x,h-290,24,195);ctx.fillRect(x-9,h-300,42,12);ctx.fillRect(x-8,h-95,40,12)}
+ for(const p of platforms){const x=p.x-camera;if(x<-180||x>w+180)continue;ctx.fillStyle='#5e4939';round(x,p.y,p.w,p.h,5);ctx.fill();ctx.fillStyle='#d4b17b';ctx.fillRect(x,p.y,p.w,5);ctx.fillStyle='#8b6a4d';for(let q=0;q<p.w;q+=28)ctx.fillRect(x+q,p.y+8,2,8)}
+ for(const b of blocks){const x=b.x-camera;if(x<-80||x>w+80)continue;ctx.shadowColor='#ffd46d';ctx.shadowBlur=b.hit?0:18;ctx.fillStyle=b.hit?'#76604a':'#e1ad4f';round(x,b.y,b.w,b.h,8);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0bd';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff5d5';ctx.font='bold 28px Georgia';ctx.textAlign='center';ctx.fillText(b.hit?'✓':'?',x+b.w/2,b.y+31)}
+ for(const l of letters){if(l.got)continue;const x=l.x-camera;ctx.save();ctx.translate(x,l.y+Math.sin(performance.now()*.004+l.phase)*5);ctx.shadowColor='#ffe38c';ctx.shadowBlur=22;ctx.fillStyle='#fff0bc';ctx.font='bold 32px Georgia';ctx.textAlign='center';ctx.fillText(l.char,x,0);ctx.restore()}
+ // hero sprite
+ const px=player.x-camera,py=player.y;ctx.save();ctx.translate(px+17,py+26);
+ ctx.fillStyle='#17202b66';ctx.beginPath();ctx.ellipse(0,29,20,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b67c45';ctx.fillRect(-13,2,26,27);ctx.fillStyle='#e4c18d';ctx.beginPath();ctx.arc(0,-10,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4a3025';ctx.beginPath();ctx.arc(0,-16,14,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-14,-16,28,5);
+ ctx.strokeStyle='#d8b88a';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,7);ctx.lineTo(-20,18);ctx.moveTo(10,7);ctx.lineTo(20,16);ctx.stroke();
+ ctx.strokeStyle='#3b2a25';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-7,27);ctx.lineTo(-12,43);ctx.moveTo(7,27);ctx.lineTo(12,43);ctx.stroke();ctx.restore();
 }
-function drawPlayer(x,y){
-ctx.save();ctx.translate(x,y);if(player.face<0)ctx.scale(-1,1);
-let run=Math.abs(player.vx)>.1?Math.sin(performance.now()/75):0;
-ctx.fillStyle='#17241d55';ctx.beginPath();ctx.ellipse(0,5,23,7,0,0,Math.PI*2);ctx.fill();
-ctx.lineCap='round';ctx.lineJoin='round';
-// legs and sandals, animated independently
-ctx.strokeStyle='#49372b';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-5,-28);ctx.lineTo(-7+run*5,-9);ctx.lineTo(-10+run*7,0);ctx.moveTo(5,-28);ctx.lineTo(7-run*5,-9);ctx.lineTo(10-run*7,0);ctx.stroke();
-ctx.strokeStyle='#b58a60';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(-5,0);ctx.moveTo(5,0);ctx.lineTo(16,0);ctx.stroke();
-// flowing tunic with shaded folds
-let robe=ctx.createLinearGradient(-16,-65,17,-20);robe.addColorStop(0,'#c9b58b');robe.addColorStop(.5,'#e2d2ad');robe.addColorStop(1,'#9e8967');ctx.fillStyle=robe;ctx.beginPath();ctx.moveTo(-12,-65);ctx.lineTo(12,-65);ctx.lineTo(17,-27);ctx.quadraticCurveTo(0,-21,-17,-27);ctx.closePath();ctx.fill();
-ctx.strokeStyle='#79694f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-61);ctx.lineTo(2,-29);ctx.stroke();
-// arms and hands
-ctx.strokeStyle='#a96f4d';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-11,-59);ctx.lineTo(-18,-42+run*2);ctx.moveTo(11,-59);ctx.lineTo(17,-43-run*2);ctx.stroke();
-// neck and face
-ctx.fillStyle='#a96f4d';ctx.fillRect(-4,-72,8,10);ctx.fillStyle='#bd8962';ctx.beginPath();ctx.ellipse(0,-81,11,13,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#49352a';ctx.beginPath();ctx.arc(0,-87,12,Math.PI,Math.PI*2);ctx.lineTo(11,-82);ctx.quadraticCurveTo(0,-91,-11,-81);ctx.fill();
-// head wrap and simple face detail
-ctx.fillStyle='#e2d2ad';ctx.beginPath();ctx.ellipse(0,-89,13,5,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#49352a';ctx.fillRect(4,-82,2,2);
-ctx.restore();
-}
-function nearest(){let best=-1,dist=1e9;objects.forEach((o,i)=>{if(done.has(i))return;let d=Math.abs(o.x-(player.x+player.w/2));if(d<dist){dist=d;best=i}});return dist<105?best:-1}
-function interact(){let i=nearest();if(i<0)return;done.add(i);score+=100;document.getElementById('score').textContent=score;document.getElementById('bar').style.width=(done.size/objects.length*100)+'%';let o=objects[i];document.getElementById('ref').textContent=o.ref;document.getElementById('title').textContent=o.name;document.getElementById('desc').textContent=o.desc;document.getElementById('extra').textContent=o.extra;document.getElementById('discovery').style.display='flex';save();if(done.size===objects.length)setTimeout(()=>{document.getElementById('finishText').textContent=(localStorage.pjdwPlayerName||'Adventurer')+' earned '+score+' points and discovered all four Genesis Chapter 2 locations.';document.getElementById('finish').style.display='flex'},500)}
-function save(){localStorage.setItem('pjdwGenesisPreview',JSON.stringify({score,done:[...done],x:player.x}))}
-function update(){if(!started)return;let left=keys.ArrowLeft||keys.a||touch.left,right=keys.ArrowRight||keys.d||touch.right;player.vx=left?-3.3:right?3.3:0;if(player.vx)player.face=player.vx>0?1:-1;player.x=Math.max(20,Math.min(worldW-40,player.x+player.vx));player.vy+=.62;player.y+=player.vy;let gy=groundY()-player.h;if(player.y>gy){player.y=gy;player.vy=0;player.ground=true}else player.ground=false;cam=Math.max(0,Math.min(worldW-W,player.x-W*.38));draw();requestAnimationFrame(update)}
-function start(){let n=document.getElementById('nameInput').value.trim()||'Adventurer';localStorage.pjdwPlayerName=n;document.getElementById('playerName').textContent=n;let s=localStorage.getItem('pjdwGenesisPreview');if(s){try{let d=JSON.parse(s);score=d.score||0;done=new Set(d.done||[]);player.x=d.x||120}catch(e){}}document.getElementById('score').textContent=score;document.getElementById('bar').style.width=(done.size/objects.length*100)+'%';started=true;document.getElementById('profile').style.display='none';player.y=groundY()-player.h;update()}
-document.getElementById('start').onclick=start;document.getElementById('close').onclick=()=>document.getElementById('discovery').style.display='none';document.getElementById('interact').onclick=interact;document.getElementById('exitBtn').onclick=()=>location.href='new-adventure-preview.html';document.getElementById('mapBtn').onclick=()=>{document.getElementById('ref').textContent='GARDEN MAP';document.getElementById('title').textContent='Your exploration path';document.getElementById('desc').textContent='Start at the garden entrance. Discover the Tree of Life, the Tree of the Knowledge of Good and Evil, the river and the Garden Mission marker.';document.getElementById('extra').textContent='Glowing markers show undiscovered places. Walk near one and press E or the interact button.';document.getElementById('discovery').style.display='flex'};
-document.getElementById('photoInput').onchange=e=>{let f=e.target.files[0];if(f){let u=URL.createObjectURL(f);document.getElementById('avatar').innerHTML='<img src="'+u+'">'}};
-addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp'].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key==='e'||e.key==='E')interact();if((e.key===' '||e.key==='ArrowUp'||e.key==='w')&&player.ground)player.vy=-12});addEventListener('keyup',e=>keys[e.key]=false);
-function hold(id,prop){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();touch[prop]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{touch[prop]=false}))}hold('left','left');hold('right','right');document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(player.ground)player.vy=-12});draw();
+function loop(now){if(!active)return;const dt=Math.min((now-last)/1000,.035);last=now;const speed=310;player.vx=((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);player.x+=player.vx*speed*dt;player.vy+=1650*dt;const oldY=player.y;player.y+=player.vy*dt;player.ground=false;
+ for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.ground=true}}
+ for(const b of blocks){if(b.hit)continue;const overlap=player.x+player.w>b.x&&player.x<b.x+b.w&&player.y<b.y+b.h&&player.y+player.h>b.y;if(overlap&&player.vy<0&&oldY>=b.y+b.h-8){b.hit=true;letters.push({x:b.x+b.w/2,y:b.y-18,char:b.letter,phase:letters.length,got:false});player.vy=160;document.getElementById('nqMessage').textContent='Great jump! You released the letter '+b.letter+'. Collect it!';}}
+ for(const l of letters){if(l.got)continue;if(Math.abs(player.x+17-l.x)<34&&Math.abs(player.y+20-l.y)<42){l.got=true;score+=100;const found=letters.filter(a=>a.got).length;document.getElementById('nqLetters').textContent='JESUS: '+target.split('').map((c,i)=>letters.filter(a=>a.got)[i]?.char||'_').join(' ');document.getElementById('nqMessage').textContent='LETTER '+l.char+' collected · +100 points';if(found===5){stars++;complete=true;document.getElementById('nqScore').textContent='STARS: '+stars+' ★';document.getElementById('nqMessage').textContent='✦ JESUS COMPLETED! You earned ONE STAR! John 14:6 · Tap to play again.';}}
+ }
+ if(player.y>innerHeight+100){player.x=Math.max(camera+60,player.x-220);player.y=innerHeight-210;player.vy=0}
+ camera=Math.max(0,player.x-innerWidth*.34);if(camera>world-innerWidth)camera=world-innerWidth;
+ document.getElementById('nqScore').textContent='POINTS: '+score+' · STARS: '+stars+' ★';draw();raf=requestAnimationFrame(loop)}
+document.getElementById('nameQuestStart').addEventListener('click',start);
+document.getElementById('nqLetters').textContent='NAME: _ _ _ _ _';
 })();
 </script></body></html>
