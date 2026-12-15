@@ -1,21 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10100f"><title>PJDW TV Mode | Praise Jesus Divine Word Mission</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10100f">
+<title>PJDW TV Mode | Praise Jesus Divine Word Mission</title>
 <style>
-:root{color-scheme:dark;--gold:#d9b875;--ink:#10100f;--panel:#1c1b18;--muted:#c6bdad}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#3a3021 0,#171612 48%,#0c0c0b 100%);color:#f8f1e4;font-family:Arial,sans-serif;min-height:100vh}header{display:flex;align-items:center;justify-content:space-between;padding:22px 4vw;border-bottom:1px solid #ffffff20}header img{width:54px;height:54px;object-fit:contain}header a{color:var(--gold);text-decoration:none;font-size:clamp(14px,1.4vw,20px)}.brand{display:flex;align-items:center;gap:14px;font-family:Georgia,serif;font-size:clamp(18px,2vw,30px)}main{max-width:1500px;margin:auto;padding:5vh 5vw 8vh;text-align:center}.eyebrow{color:var(--gold);letter-spacing:.24em;font-size:clamp(12px,1.2vw,17px)}h1{font:500 clamp(38px,6vw,82px) Georgia,serif;margin:16px 0}.intro{color:var(--muted);font-size:clamp(16px,1.6vw,23px);max-width:780px;margin:0 auto 38px;line-height:1.6}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;text-align:left}.tile{display:flex;flex-direction:column;min-height:260px;padding:clamp(22px,3vw,40px);background:linear-gradient(145deg,#29251e,#171613);border:1px solid #d9b87555;border-radius:20px;color:inherit;text-decoration:none;transition:transform .2s,border-color .2s;outline:none}.tile:focus,.tile:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 0 0 3px #d9b87533}.num{color:var(--gold);font-size:14px;letter-spacing:.16em}.tile h2{font:500 clamp(24px,2.5vw,36px) Georgia,serif;margin:24px 0 12px}.tile p{color:var(--muted);font-size:clamp(14px,1.3vw,18px);line-height:1.5;margin:0}.open{margin-top:auto;padding-top:25px;color:var(--gold);font-weight:bold}.help{margin:34px auto 0;color:var(--muted);font-size:clamp(13px,1.2vw,17px)}.help kbd{border:1px solid #b8a77e;border-radius:5px;padding:3px 8px;color:#fff;margin:0 3px}footer{padding:18px;text-align:center;color:#8f887a;font-size:13px}@media(max-width:760px){.tiles{grid-template-columns:1fr}.tile{min-height:190px}header{padding:14px 5vw}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{color-scheme:dark;--gold:#dfc184;--ink:#10100f;--panel:#211e18;--muted:#d0c8b9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#51432c 0,#211d16 42%,#0b0b0a 100%);color:#fbf6eb;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;border-bottom:1px solid #ffffff20}
+.brand{display:flex;align-items:center;gap:14px;font:clamp(18px,2vw,29px) Georgia,serif}
+.brand img{width:58px;height:58px;object-fit:contain}
+header a{color:var(--gold);text-decoration:none;font-size:clamp(14px,1.3vw,18px)}
+main{width:min(1100px,90vw);margin:auto;padding:7vh 0 6vh;text-align:center}
+.eyebrow{color:var(--gold);letter-spacing:.22em;font-size:clamp(12px,1.2vw,16px)}
+h1{font:500 clamp(42px,7vw,88px) Georgia,serif;margin:18px 0}
+.intro{max-width:760px;margin:0 auto 38px;color:var(--muted);font-size:clamp(17px,1.7vw,23px);line-height:1.65}
+.journey{display:block;max-width:760px;margin:0 auto;padding:clamp(28px,5vw,56px);border:1px solid #dfc18488;border-radius:24px;background:linear-gradient(145deg,#30291d,#171511);color:inherit;text-decoration:none;box-shadow:0 18px 70px #0008;transition:transform .2s,border-color .2s}
+.journey:hover,.journey:focus{outline:3px solid #dfc18455;outline-offset:5px;border-color:var(--gold);transform:translateY(-3px)}
+.step{color:var(--gold);letter-spacing:.18em;font-size:14px}
+.journey h2{font:500 clamp(30px,4vw,48px) Georgia,serif;margin:18px 0 12px}
+.journey p{color:var(--muted);font-size:clamp(15px,1.5vw,20px);line-height:1.6;margin:0}
+.open{display:inline-block;margin-top:28px;padding:15px 30px;border-radius:999px;background:var(--gold);color:#17130c;font-weight:bold;letter-spacing:.06em}
+.connect{max-width:760px;margin:28px auto 0;padding:25px;text-align:left;border:1px solid #ffffff26;border-radius:18px;background:#171613cc}
+.connect h3{margin:0 0 12px;color:var(--gold);font:500 25px Georgia,serif}
+.connect p,.connect li{color:var(--muted);font-size:15px;line-height:1.65}
+.connect ol{padding-left:22px;margin-bottom:0}
+.note{max-width:760px;margin:22px auto 0;color:#a9a092;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:22px;color:#8f887a;font-size:13px}
+@media(max-width:600px){header{padding:14px 5vw}.brand img{width:44px;height:44px}main{padding-top:6vh}.connect{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head><body>
-<header><div class="brand"><img src="logo.png" alt=""><span>Praise Jesus<br><small style="color:var(--gold);font-size:.62em">Divine Word Mission</small></span></div><a href="index.html">← Main website</a></header>
-<main><div class="eyebrow">PJDW • BIG SCREEN EXPERIENCE</div><h1>Welcome to PJDW TV</h1><p class="intro">A television-friendly starting point for Bible learning and adventure. Use your TV remote, keyboard or connected controller to choose an experience.</p>
-<div class="tiles" aria-label="PJDW TV experiences">
-<a class="tile" href="bible-knowledge-challenge.html" tabindex="0"><span class="num">01 · BIBLE KNOWLEDGE</span><h2>Bible Quiz</h2><p>Continue the Bible question challenge and test your knowledge.</p><span class="open">OPEN QUIZ →</span></a>
-<a class="tile" href="david-warrior-of-faith.html" tabindex="0"><span class="num">02 · BIBLE ADVENTURE</span><h2>David: Warrior of Faith</h2><p>Enter the adventure world and explore its challenges.</p><span class="open">OPEN ADVENTURE →</span></a>
-<a class="tile" href="bible-adventure-world.html" tabindex="0"><span class="num">03 · EXPLORE</span><h2>Bible Adventure World</h2><p>Explore the Bible-themed world and its discoveries.</p><span class="open">OPEN WORLD →</span></a>
-</div>
-<p class="help">Remote controls: use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> to move focus, then <kbd>Enter</kbd> to open. Press <kbd>Backspace</kbd> or <kbd>Escape</kbd> to return when supported.</p>
-</main><footer>TV-friendly navigation foundation · Wireless Google Cast setup is the next integration stage.</footer>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="logo.png" alt=""><span>Praise Jesus<br><small style="color:var(--gold);font-size:.62em">Divine Word Mission</small></span></div>
+ <a href="index.html">← Main website</a>
+</header>
+<main>
+ <div class="eyebrow">PJDW · BIG SCREEN EXPERIENCE</div>
+ <h1>Welcome to PJDW TV</h1>
+ <p class="intro">A clear, comfortable big-screen experience for Bible learning. Your journey is arranged in order: finish the Bible Quiz first, then continue to the next adventure as it becomes available.</p>
+ <a class="journey" href="bible-knowledge-challenge.html">
+  <span class="step">YOUR BIBLE JOURNEY · STEP 01</span>
+  <h2>Continue Bible Quiz</h2>
+  <p>Continue the Bible question challenge. Your existing game page and its progress remain separate and are not reset by opening TV Mode.</p>
+  <span class="open">START / CONTINUE →</span>
+ </a>
+ <section class="connect" aria-labelledby="connect-title">
+  <h3 id="connect-title">Display this website on your Mi Android TV</h3>
+  <p><strong>Free temporary method — use a laptop with Google Chrome:</strong></p>
+  <ol>
+   <li>Connect your laptop and Mi TV to the same Wi-Fi network.</li>
+   <li>Open this PJDW TV page in Chrome on your laptop.</li>
+   <li>Open Chrome's three-dot menu, choose <strong>Cast, save and share → Cast</strong>.</li>
+   <li>Choose your Mi TV. If needed, open <strong>Sources</strong> and select <strong>Cast tab</strong>.</li>
+   <li>Keep the quiz open in that tab. Use the laptop keyboard or mouse to control it.</li>
+  </ol>
+ </section>
+ <p class="note">This version is TV-friendly website navigation and browser-tab mirroring guidance. It does not yet provide a built-in Cast button, direct phone-to-TV game connection, or phone-as-controller. Those require a later Cast integration and compatible receiver setup.</p>
+</main>
+<footer>Praise Jesus Divine Word Mission · TV Mode foundation</footer>
 <script>
-(()=>{const cards=[...document.querySelectorAll('.tile')];let index=0;function focusAt(n){index=(n+cards.length)%cards.length;cards[index].focus()}document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();focusAt(index+1)}else if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();focusAt(index-1)}else if(e.key==='Escape'||e.key==='Backspace'){if(location.pathname.endsWith('tv-mode.html')){e.preventDefault();location.href='index.html'}}});cards.forEach((c,i)=>c.addEventListener('focus',()=>index=i));if(matchMedia('(min-width:761px)').matches)focusAt(0)})();
-</script></body></html>
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'||event.key==='Backspace'){
+  if(location.pathname.endsWith('tv-mode.html')){event.preventDefault();location.href='index.html'}
+ }
+});
+</script>
+</body>
+</html>
