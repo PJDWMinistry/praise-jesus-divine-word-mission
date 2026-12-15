@@ -224,14 +224,14 @@ function startFaithRun(){
 }
 function updateFaithRun(dt){
  if(!faithRunActive)return;
- faithRunDistance+=faithRunSpeed*dt;david.position.z=18-faithRunDistance;david.position.x=THREE.MathUtils.damp(david.position.x,faithRunLanes[faithRunLastLane],12,dt);walk+=dt*15;legL.rotation.x=Math.sin(walk)*.75;legR.rotation.x=-Math.sin(walk)*.75;armL.rotation.x=-Math.sin(walk)*.55;armR.rotation.x=Math.sin(walk)*.55;david.rotation.y=Math.PI;
+ faithRunDistance+=faithRunSpeed*dt;if((keys.Space||keys.jump)&&onGround){velocityY=8;onGround=false}velocityY-=20*dt;david.position.y+=velocityY*dt;const runFloor=groundHeight(david.position.x,18-faithRunDistance);if(david.position.y<=runFloor){david.position.y=runFloor;velocityY=0;onGround=true}david.position.z=18-faithRunDistance;david.position.x=THREE.MathUtils.damp(david.position.x,faithRunLanes[faithRunLastLane],12,dt);walk+=dt*15;legL.rotation.x=Math.sin(walk)*.75;legR.rotation.x=-Math.sin(walk)*.75;armL.rotation.x=-Math.sin(walk)*.55;armR.rotation.x=Math.sin(walk)*.55;david.rotation.y=Math.PI;
  for(const o of faithRunObstacles){if(o.decor)continue;const dz=Math.abs(david.position.z-o.z);if(!o.hit&&dz<.85&&Math.abs(david.position.x-faithRunLanes[o.lane])<1.2&&david.position.y<.95){o.hit=true;faithRunActive=false;document.getElementById('faithRunMessage').textContent='THE PATH IS BLOCKED! You struck a fallen pillar. Tap restart and try another lane.';document.getElementById('tip').textContent='Run ended. Change lanes or jump over the broken pillars.';return}}
  for(const p of faithRunPickups){if(p.taken)continue;p.group.rotation.y+=dt*1.2;if(Math.abs(david.position.z-p.z)<1.15&&Math.abs(david.position.x-faithRunLanes[p.lane])<1.4){p.taken=true;scene.remove(p.group);faithRunTokens++;score+=40;document.getElementById('faithRunScore').textContent='SCRIPTURE TOKENS · '+faithRunTokens;document.getElementById('faithRunMessage').textContent='✦ '+p.word+' collected!';}}
  document.getElementById('faithRunDistance').textContent='DISTANCE · '+Math.min(100,Math.floor(faithRunDistance))+' / 100';
  if(faithRunDistance>=100){faithRunActive=false;score+=500;document.getElementById('faithRunMessage').textContent='✦ TEMPLE TRAIL CONQUERED! '+faithRunTokens+' scripture tokens · +500 bonus';document.getElementById('tip').textContent='You reached the Golden Gate! A greater trial awaits.'}
 }
 function faithRunLane(dir){if(!faithRunActive)return;faithRunLastLane=THREE.MathUtils.clamp(faithRunLastLane+dir,0,2)}
-document.getElementById('faithRunStart').addEventListener('click',startFaithRun);
+document.getElementById('faithRunStart').addEventListener('click',startFaithRun);document.querySelectorAll('#controls [data-k="left"],#controls [data-k="right"]').forEach(b=>b.addEventListener('pointerdown',e=>{if(!faithRunActive)return;e.preventDefault();faithRunLane(b.dataset.k==='left'?-1:1)}));
 document.addEventListener('keydown',e=>{if(faithRunActive&&(e.code==='ArrowLeft'||e.code==='KeyA'))faithRunLane(-1);if(faithRunActive&&(e.code==='ArrowRight'||e.code==='KeyD'))faithRunLane(1)});
 
 function checkNearby(){
